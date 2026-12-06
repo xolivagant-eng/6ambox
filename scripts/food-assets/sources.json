@@ -2,70 +2,6 @@
  "$comment": "Curated sources for scripts/food-assets/build.py. crop = [x, y, w, h] as fractions of the image; mask \"blob\" = food-texture crop with a natural edge instead of background removal.",
  "assets": [
   {
-   "id": "steamed-rice",
-   "name": "Steamed rice",
-   "type": "cooked",
-   "category": "carbohydrates",
-   "foodIds": [
-    "rice-white"
-   ],
-   "commons": "File:Cooked white rice.jpg",
-   "crop": [
-    0.27,
-    0.33,
-    0.36,
-    0.2
-   ],
-   "mask": "blob",
-   "arrange": {
-    "mode": "bed",
-    "rotate": 180
-   }
-  },
-  {
-   "id": "brown-rice",
-   "name": "Brown rice",
-   "type": "cooked",
-   "category": "carbohydrates",
-   "foodIds": [
-    "rice-brown"
-   ],
-   "commons": "File:Bowl of Cooked Brown Rice.jpg",
-   "crop": [
-    0.28,
-    0.17,
-    0.44,
-    0.32
-   ],
-   "mask": "blob",
-   "arrange": {
-    "mode": "bed",
-    "rotate": 180
-   }
-  },
-  {
-   "id": "soba-noodles",
-   "name": "Soba noodles",
-   "type": "cooked",
-   "category": "carbohydrates",
-   "foodIds": [
-    "soba"
-   ],
-   "commons": "File:Soba Noodle Bowl.jpg",
-   "crop": [
-    0.47,
-    0.58,
-    0.26,
-    0.2
-   ],
-   "mask": "blob",
-   "arrange": {
-    "mode": "bed",
-    "rotate": 180,
-    "scale": 1.1
-   }
-  },
-  {
    "id": "sourdough-slice",
    "name": "Sourdough slice",
    "type": "cooked",
@@ -82,33 +18,11 @@
    ],
    "arrange": {
     "mode": "pieces",
+    "layout": "row",
     "pieceGrams": 45,
     "maxPieces": 4,
-    "rotate": 12,
+    "rotate": 10,
     "scale": 1.1
-   }
-  },
-  {
-   "id": "sweet-potato-roasted",
-   "name": "Roasted sweet potato",
-   "type": "cooked",
-   "category": "carbohydrates",
-   "foodIds": [
-    "sweet-potato"
-   ],
-   "commons": "File:Roasted sweet potato.jpg",
-   "crop": [
-    0.24,
-    0.21,
-    0.38,
-    0.24
-   ],
-   "mask": "blob",
-   "arrange": {
-    "mode": "pieces",
-    "pieceGrams": 25,
-    "maxPieces": 10,
-    "rotate": 180
    }
   },
   {
@@ -175,30 +89,6 @@
     "pieceGrams": 22,
     "maxPieces": 10,
     "rotate": 45
-   }
-  },
-  {
-   "id": "edamame-shelled",
-   "name": "Edamame",
-   "type": "cooked",
-   "category": "vegetables",
-   "foodIds": [
-    "edamame"
-   ],
-   "commons": "File:Shelled edamame beans.jpg",
-   "crop": [
-    0.1,
-    0.1,
-    0.8,
-    0.8
-   ],
-   "mask": "blob",
-   "arrange": {
-    "mode": "pieces",
-    "pieceGrams": 18,
-    "maxPieces": 10,
-    "rotate": 180,
-    "scale": 1.1
    }
   },
   {
@@ -283,8 +173,7 @@
    "type": "cooked",
    "category": "fruits",
    "foodIds": [
-    "strawberry",
-    "berries"
+    "strawberry"
    ],
    "commons": "File:A strawberry with achene.jpg",
    "arrange": {
@@ -292,28 +181,6 @@
     "pieceGrams": 14,
     "maxPieces": 10,
     "rotate": 60
-   }
-  },
-  {
-   "id": "greek-yoghurt",
-   "name": "Greek yoghurt",
-   "type": "cooked",
-   "category": "sides",
-   "foodIds": [
-    "greek-yoghurt"
-   ],
-   "commons": "File:Turkish strained yogurt.jpg",
-   "crop": [
-    0.3,
-    0.24,
-    0.42,
-    0.22
-   ],
-   "mask": "blob",
-   "arrange": {
-    "mode": "bed",
-    "rotate": 180,
-    "scale": 1.2
    }
   },
   {
@@ -483,58 +350,12 @@
    }
   },
   {
-   "id": "garlic-shrimp",
-   "name": "Garlic shrimp",
-   "type": "cooked",
-   "category": "proteins",
-   "foodIds": [
-    "shrimp-garlic"
-   ],
-   "commons": "File:Gambas Al Ajillo (Spanish Garlic Shrimp).jpg",
-   "crop": [
-    0.22,
-    0.3,
-    0.42,
-    0.5
-   ],
-   "mask": "blob",
-   "arrange": {
-    "mode": "pieces",
-    "pieceGrams": 45,
-    "maxPieces": 4,
-    "rotate": 180
-   }
-  },
-  {
-   "id": "beef-sliced-simmered",
-   "name": "Sliced beef (yakiniku / gyudon style)",
-   "type": "cooked",
-   "category": "proteins",
-   "foodIds": [
-    "beef-yakiniku"
-   ],
-   "commons": "File:Gyuu-don 001.jpg",
-   "crop": [
-    0.22,
-    0.3,
-    0.56,
-    0.3
-   ],
-   "mask": "blob",
-   "arrange": {
-    "mode": "pieces",
-    "pieceGrams": 45,
-    "maxPieces": 4,
-    "rotate": 180
-   }
-  },
-  {
    "id": "tamagoyaki",
    "name": "Tamagoyaki (rolled omelette)",
    "type": "cooked",
    "category": "proteins",
    "foodIds": [
-    "egg"
+    "tamagoyaki"
    ],
    "commons": "File:Tamagoyaki 01.JPG",
    "crop": [
@@ -545,9 +366,10 @@
    ],
    "arrange": {
     "mode": "pieces",
-    "pieceGrams": 50,
+    "layout": "row",
+    "pieceGrams": 30,
     "maxPieces": 4,
-    "rotate": 20
+    "rotate": 8
    }
   },
   {
@@ -565,16 +387,6 @@
     "maxPieces": 3,
     "rotate": 180
    }
-  },
-  {
-   "id": "tofu-block-raw",
-   "name": "Firm tofu",
-   "type": "raw",
-   "category": "proteins",
-   "foodIds": [
-    "tofu"
-   ],
-   "commons": "File:Tofu Vegan Soja Sojaprodukt.JPG"
   },
   {
    "id": "orange-raw",
@@ -603,6 +415,507 @@
     "r-yakiniku-bowl"
    ],
    "cutout": false
+  },
+  {
+   "id": "steamed-rice",
+   "name": "Steamed rice",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "rice-white"
+   ],
+   "commons": "File:2023-05-20 18 50 21 Freshly cooked white rice in the Mountainview section of Ewing Township, Mercer County, New Jersey.jpg",
+   "crop": [
+    0.05,
+    0.05,
+    0.9,
+    0.9
+   ],
+   "texture": true,
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "maxSide": 1400
+  },
+  {
+   "id": "brown-rice",
+   "name": "Brown rice",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "rice-brown"
+   ],
+   "commons": "File:Brown rice 2.jpg",
+   "crop": [
+    0.44,
+    0.2,
+    0.5,
+    0.7
+   ],
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "texture": true,
+   "maxSide": 1400
+  },
+  {
+   "id": "soba-noodles",
+   "name": "Soba noodles",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "soba"
+   ],
+   "commons": "File:Mori-soba 002.jpg",
+   "crop": [
+    0.55,
+    0.36,
+    0.38,
+    0.36
+   ],
+   "texture": true,
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "maxSide": 1400
+  },
+  {
+   "id": "udon-noodles",
+   "name": "Udon noodles",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "udon"
+   ],
+   "commons": "File:Musashino udon 001.jpg",
+   "crop": [
+    0.56,
+    0.3,
+    0.38,
+    0.4
+   ],
+   "texture": true,
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "maxSide": 1400
+  },
+  {
+   "id": "edamame-shelled",
+   "name": "Edamame, shelled",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "edamame"
+   ],
+   "commons": "File:Shelled edamame beans.jpg",
+   "crop": [
+    0.1,
+    0.1,
+    0.8,
+    0.8
+   ],
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "texture": true,
+   "maxSide": 1400
+  },
+  {
+   "id": "greek-yoghurt",
+   "name": "Greek yoghurt",
+   "type": "cooked",
+   "category": "sides",
+   "foodIds": [
+    "greek-yoghurt"
+   ],
+   "commons": "File:Turkish strained yogurt.jpg",
+   "crop": [
+    0.28,
+    0.22,
+    0.46,
+    0.26
+   ],
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "texture": true,
+   "maxSide": 1400
+  },
+  {
+   "id": "beef-sliced-simmered",
+   "name": "Simmered sliced beef",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "beef-yakiniku"
+   ],
+   "commons": "File:Gyuu-don 001.jpg",
+   "crop": [
+    0.2,
+    0.28,
+    0.6,
+    0.34
+   ],
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "texture": true,
+   "maxSide": 1400
+  },
+  {
+   "id": "sweet-potato-chunks",
+   "name": "Sweet potato chunks (daigaku-imo)",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "sweet-potato"
+   ],
+   "commons": "File:Daigaku-imo 001.jpg",
+   "crop": [
+    0.16,
+    0.15,
+    0.7,
+    0.66
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 110,
+    "maxPieces": 2,
+    "rotate": 20
+   }
+  },
+  {
+   "id": "boiled-potatoes",
+   "name": "Boiled potatoes",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "potato"
+   ],
+   "commons": "File:Boiled Potato 001.jpg",
+   "crop": [
+    0.26,
+    0.14,
+    0.58,
+    0.6
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 110,
+    "maxPieces": 2,
+    "rotate": 30
+   }
+  },
+  {
+   "id": "chicken-katsu",
+   "name": "Chicken katsu",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "chicken-katsu"
+   ],
+   "commons": "File:Chicken Cutlet 001.jpg",
+   "crop": [
+    0.06,
+    0.36,
+    0.74,
+    0.48
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 120,
+    "maxPieces": 2,
+    "rotate": 8
+   }
+  },
+  {
+   "id": "gyoza",
+   "name": "Gyoza (pan-fried)",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "gyoza"
+   ],
+   "commons": "File:Gyōza 001.jpg",
+   "crop": [
+    0.63,
+    0.12,
+    0.27,
+    0.55
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "row",
+    "pieceGrams": 25,
+    "maxPieces": 6,
+    "rotate": 8
+   }
+  },
+  {
+   "id": "steamed-shrimp",
+   "name": "Steamed shrimp",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "shrimp-garlic"
+   ],
+   "commons": "File:NCI steamed shrimp.jpg",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 16,
+    "maxPieces": 8,
+    "rotate": 180
+   }
+  },
+  {
+   "id": "tofu-block",
+   "name": "Firm tofu",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "tofu"
+   ],
+   "commons": "File:Japanese tofu 001.jpg",
+   "crop": [
+    0.14,
+    0.05,
+    0.76,
+    0.92
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 50,
+    "maxPieces": 3,
+    "rotate": 15,
+    "scale": 0.6
+   }
+  },
+  {
+   "id": "spinach-goma-ae",
+   "name": "Spinach (goma-ae)",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "spinach"
+   ],
+   "commons": "File:Spinach Goma-ae 001.jpg",
+   "crop": [
+    0.27,
+    0.24,
+    0.48,
+    0.62
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 60,
+    "maxPieces": 2,
+    "rotate": 40
+   }
+  },
+  {
+   "id": "cherry-tomato",
+   "name": "Cherry tomato",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "tomato"
+   ],
+   "commons": "File:Cherry Tomatoes.jpg",
+   "crop": [
+    0.55,
+    0.38,
+    0.42,
+    0.62
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 12,
+    "maxPieces": 8,
+    "rotate": 180,
+    "scale": 0.8
+   }
+  },
+  {
+   "id": "nozawana-pickles",
+   "name": "Japanese pickles (nozawana)",
+   "type": "cooked",
+   "category": "sides",
+   "foodIds": [
+    "tsukemono"
+   ],
+   "commons": "File:Nozawana 001.jpg",
+   "crop": [
+    0.28,
+    0.28,
+    0.48,
+    0.46
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 30,
+    "maxPieces": 2,
+    "rotate": 30
+   }
+  },
+  {
+   "id": "kimchi",
+   "name": "Kimchi",
+   "type": "cooked",
+   "category": "sides",
+   "foodIds": [
+    "kimchi"
+   ],
+   "commons": "File:Korean Kimchi.jpg",
+   "crop": [
+    0.12,
+    0.3,
+    0.76,
+    0.45
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 40,
+    "maxPieces": 2,
+    "rotate": 30
+   }
+  },
+  {
+   "id": "almond",
+   "name": "Almond",
+   "type": "cooked",
+   "category": "sides",
+   "foodIds": [
+    "nuts"
+   ],
+   "commons": "File:Almonds - in shell, shell cracked open, shelled, blanched.jpg",
+   "crop": [
+    0.52,
+    0.58,
+    0.3,
+    0.3
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 2.5,
+    "maxPieces": 10,
+    "rotate": 180,
+    "scale": 0.75
+   }
+  },
+  {
+   "id": "boiled-egg-half",
+   "name": "Hard-boiled egg, halved",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "egg"
+   ],
+   "commons": "File:Overcooked hardboiled egg cut in half.jpg",
+   "crop": [
+    0.075,
+    0.075,
+    0.37,
+    0.78
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 25,
+    "maxPieces": 6,
+    "rotate": 40,
+    "scale": 0.85
+   },
+   "mask": "blob",
+   "levels": true
+  },
+  {
+   "id": "papaya-half",
+   "name": "Papaya, halved",
+   "type": "cooked",
+   "category": "fruits",
+   "foodIds": [
+    "papaya"
+   ],
+   "commons": "File:Papaya - longitudinal section.jpg",
+   "crop": [
+    0.05,
+    0.13,
+    0.92,
+    0.64
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 80,
+    "maxPieces": 2,
+    "rotate": 30,
+    "scale": 0.9
+   }
+  },
+  {
+   "id": "blueberries",
+   "name": "Blueberries",
+   "type": "cooked",
+   "category": "fruits",
+   "foodIds": [
+    "berries"
+   ],
+   "commons": "File:Isolated Blueberries.jpg",
+   "crop": [
+    0.0,
+    0.27,
+    1.0,
+    0.73
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 35,
+    "maxPieces": 3,
+    "rotate": 25,
+    "scale": 0.9
+   }
+  },
+  {
+   "id": "bok-choy-steamed",
+   "name": "Steamed bok choy",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "bok-choy"
+   ],
+   "commons": "File:Steamed Bok Choy (4233203403).jpg",
+   "crop": [
+    0.12,
+    0.1,
+    0.76,
+    0.66
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 60,
+    "maxPieces": 2,
+    "rotate": 30
+   }
   }
  ]
 }

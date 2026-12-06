@@ -83,7 +83,7 @@ const WellFood = memo(function WellFood({ well, items, tops, seed, shadowId }: {
 
   const asset = (p: BentoPlacement) => getFoodAsset(p.foodId, 'cooked')
   // Only carbohydrate beds (rice, noodles) sit underneath other food.
-  const beds = items.filter((p) => asset(p)?.arrange?.mode === 'bed' && getFood(p.foodId)?.group === 'carb')
+  const beds = items.filter((p) => ['bed', 'fill'].includes(asset(p)?.arrange?.mode ?? '') && getFood(p.foodId)?.group === 'carb')
   // Layer order: hand-set z first, then the order the food was added.
   const others = items.filter((p) => !beds.includes(p)).sort((a, b) => (a.arrange?.z ?? 0) - (b.arrange?.z ?? 0))
   // A bed (rice, noodles) under other food covers the whole well, like rice under a topping.
@@ -95,7 +95,7 @@ const WellFood = memo(function WellFood({ well, items, tops, seed, shadowId }: {
     const food = getFood(rg.p.foodId)
     if (!food) return null
     const a = asset(rg.p)
-    const isBed = a?.arrange?.mode === 'bed'
+    const isBed = a?.arrange?.mode === 'bed' || a?.arrange?.mode === 'fill'
     const fill = layered && !isBed ? rg.p.grams / (cap * rg.share) : layered ? total / cap : rg.p.grams / (cap * rg.share)
     let body: ReactNode
     const arr = rg.p.arrange

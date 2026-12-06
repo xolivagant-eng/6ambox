@@ -18,7 +18,7 @@ npm run typecheck
 | № | Page | Highlights |
 |---|------|-----------|
 | 01 | **Home** | Today's meals, use-soon ingredients, fridge overview, latest receipt, recommendations, week strip, weekly nutrition |
-| 02 | **Bento Studio** | A 6-step builder (box → carbs → protein → vegetables → fruits & sides → sauces & toppings). Four boxes, each with its own compartment layouts. Live preview that fills as quantities change. Drag food between wells, swap, rename wells, set targets. The receipt shows full nutrition and fridge availability. Save, edit, reset, "pack & deduct stock" |
+| 02 | **Bento Studio** (live nutrition strip + panel: kcal, protein, carbs, fat, fiber) | A 6-step builder (box → carbs → protein → vegetables → fruits & sides → sauces & toppings). Four boxes, each with its own compartment layouts. Live preview that fills as quantities change. Drag food between wells, swap, rename wells, set targets. The receipt shows full nutrition and fridge availability. Save, edit, reset, "pack & deduct stock" |
 | 03 | **Breakfast Builder** | A menu-card editor for 10 bases (overnight oats → breakfast sandwich), S/M/L sizes, extras, nutrition label |
 | 04 | **My Refrigerator** | 9 categories, full CRUD, photo upload, adjust and "mark used", expiry alerts, low-stock flags, search/filter, grid or shelf view |
 | 05 | **Grocery Journal** | Shopping list → check out → stock the fridge, purchase log with receipt-image upload (stored for future AI extraction), weekly and monthly spending charts |
@@ -61,7 +61,7 @@ Raw photos are never used to stand in for cooked food. Where a raw item is sold 
 
 **Pipeline** (`scripts/food-assets/`):
 - `sources.json` is the curated list of source files, crops and arrangement hints.
-- `build.py` fetches license metadata from the Wikimedia Commons API, downloads each image and crops it. It then either removes the background with `rembg` (isnet-general-use), with edge cleaning so no white halo remains, or masks a food-texture crop to a natural edge. Finally it trims and resizes the image, saves a WebP and rewrites the manifest.
+- `build.py` fetches license metadata from the Wikimedia Commons API, downloads each image and crops it. It then either removes the background with `rembg` (isnet-general-use), with edge cleaning so no white halo remains, keeps a levelled food-surface crop for *fill* mounds, or masks a crop to a natural oval edge. Finally it trims and resizes the image, saves a WebP and rewrites the manifest.
 - `validate.py` checks files, transparency, licenses, attribution and catalog links.
 
 ```bash
@@ -83,9 +83,13 @@ Only CC0, public-domain, CC BY and CC BY-SA files are accepted. Credits for ever
 5. Rim and dividers, drawn above the food.
 6. Highlights.
 
-`arrangePieces()` lays out copies of a cutout with seeded jitter, rotation, size variation, overlap and back-to-front ordering:
-- **Beds** (rice, noodles) cover the well, and other food sits on top of them.
-- **Pieces** scale in count with the grams in the box.
+`arrangePieces()` lays out food with seeded variation, overlap and back-to-front ordering. Each asset chooses its mode:
+- **fill**: one organic mound cut from a photo of the food surface (rice, noodles, yoghurt, edamame, simmered beef). It has volume shading, edge darkening and a contact shadow, and other food sits on top of carb mounds.
+- **pieces · row**: a fanned line (gyoza, tamagoyaki, sliced bread).
+- **pieces · pile**: a natural spiral cluster with larger pieces in the middle (broccoli, berries, shrimp, tomatoes).
+- **pieces · scatter**: an even, loose spread.
+
+The number of pieces follows the grams in the box, and every piece casts a two-layer contact shadow.
 
 Each placement can be fine-tuned in Bento Studio (re-arrange, piece size, nudge, layer order). Those settings are saved with the meal.
 
@@ -95,6 +99,8 @@ Each placement can be fine-tuned in Bento Studio (re-arrange, piece size, nudge,
 3. Return `SupabaseAdapter` from `createStorage()` in `src/lib/storage/index.ts`.
 
 ## Nutrition data and disclaimer
+
+- New foods are looked up in the official USDA bulk datasets (SR Legacy 2018-04 and FNDDS 2024-10), and the FDC id is quoted in each source line. Composites are labelled as estimates: gyoza (potsticker + frying oil), udon (somen as the wheat-noodle proxy), tamagoyaki (oil omelet) and tsukemono (Japanese-style pickled cabbage).
 
 - Values are per 100 g and come from **USDA FoodData Central** (SR Legacy / Foundation descriptions are noted on each food). Composite dishes, such as teriyaki chicken or pancakes, are labelled as estimates built from their components.
 - Where USDA has no value (often added sugar and trans fat), the app shows **"n/a"** and marks totals as partial. It never invents numbers.

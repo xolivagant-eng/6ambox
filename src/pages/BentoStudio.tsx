@@ -7,7 +7,7 @@ import { BOXES, BENTO_STEPS, isOverlay } from '@/data/boxes'
 import { FOODS, getFood } from '@/data/foods'
 import { BentoBox } from '@/components/bento/BentoBox'
 import { FoodThumb } from '@/components/food/FoodThumb'
-import { MealReceipt } from '@/components/food/MealReceipt'
+import { NutritionPanel } from '@/components/food/NutritionPanel'
 import { SaveMealDialog, type SaveMealValues } from '@/components/recipes/SaveMealDialog'
 import { Button, IconButton } from '@/components/ui/Button'
 import { ConfirmDialog, Modal } from '@/components/ui/Modal'
@@ -37,7 +37,6 @@ export default function BentoStudio() {
   const [swapFor, setSwapFor] = useState<string | null>(null)
   const [arrangeFor, setArrangeFor] = useState<string | null>(null)
   const [confirmDel, setConfirmDel] = useState<Recipe | null>(null)
-  const [orderNo] = useState(() => String(Math.floor(1000 + Math.random() * 9000)))
   const loadedParam = useRef<string | null>(null)
 
   const saved = data.recipes.filter((r) => r.origin === 'bento' && r.bento)
@@ -227,16 +226,24 @@ export default function BentoStudio() {
                 onMovePlacement={(u, cid) => b.move(u, cid)}
               />
             </motion.div>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 font-mono text-xs text-ink">
-              <span>
-                <strong className="text-lg">{Math.round(totals.totals.kcal)}</strong> kcal
-              </span>
-              <span>P {totals.totals.protein.toFixed(0)} g</span>
-              <span>C {totals.totals.carbs.toFixed(0)} g</span>
-              <span>F {totals.totals.fat.toFixed(0)} g</span>
-              <span>Fiber {totals.totals.fiber.toFixed(1)} g</span>
-              <span className="text-muted">estimated</span>
+            <div className="mx-auto mt-7 grid max-w-[620px] grid-cols-5 overflow-hidden rounded-2xl border border-beige bg-paper/85 text-center" aria-live="polite" aria-label="Nutrition of this box">
+              {[
+                { k: 'kcal', label: 'Energy', v: String(Math.round(totals.totals.kcal)), u: 'kcal' },
+                { k: 'protein', label: 'Protein', v: totals.totals.protein.toFixed(0), u: 'g' },
+                { k: 'carbs', label: 'Carbs', v: totals.totals.carbs.toFixed(0), u: 'g' },
+                { k: 'fat', label: 'Fat', v: totals.totals.fat.toFixed(0), u: 'g' },
+                { k: 'fiber', label: 'Fiber', v: totals.totals.fiber.toFixed(1), u: 'g' },
+              ].map((m, i) => (
+                <div key={m.k} className={cx('px-1 py-2.5 sm:py-3', i > 0 && 'border-l border-beige', i === 0 && 'bg-charcoal text-paper')}>
+                  <motion.p key={m.v} initial={{ opacity: 0.3, y: -3 }} animate={{ opacity: 1, y: 0 }} className="font-display text-lg leading-none tabular-nums sm:text-2xl" data-testid={`stage-${m.k}`}>
+                    {m.v}
+                    <span className={cx('ml-0.5 font-sans text-[10px] sm:text-xs', i === 0 ? 'text-paper/70' : 'text-muted')}>{m.u}</span>
+                  </motion.p>
+                  <p className={cx('mt-1 text-[10px] uppercase tracking-wider sm:text-[11px]', i === 0 ? 'text-paper/70' : 'text-muted')}>{m.label}</p>
+                </div>
+              ))}
             </div>
+            <p className="mt-2 text-center text-[10px] text-muted">Estimated from USDA reference values · updates as you build</p>
           </div>
 
           {/* Compartment controls */}
@@ -506,12 +513,10 @@ export default function BentoStudio() {
             )}
           </div>
 
-          {/* Receipt */}
+          {/* Nutrition */}
           <div className="mt-8">
-            <MealReceipt
-              title="Bento order"
-              jp="お弁当 · 明細"
-              orderNo={orderNo}
+            <NutritionPanel
+              title="this box"
               inventory={data.inventory}
               lines={b.placements.map((p) => ({ uid: p.uid, foodId: p.foodId, grams: p.grams, where: compLabel(p.compartmentId) }))}
               footer={

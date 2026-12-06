@@ -212,10 +212,10 @@ export const getLayout = (boxId: string, layoutId?: string) => {
 
 export const BENTO_STEPS: { id: string; n: string; title: string; jp: string; groups: FoodGroup[]; foods: string[] }[] = [
   { id: 'box', n: '01', title: 'Choose your box', jp: '箱', groups: [], foods: [] },
-  { id: 'carb', n: '02', title: 'Carbohydrates', jp: '主食', groups: ['carb'], foods: ['rice-white', 'rice-brown', 'soba', 'sourdough', 'bread-ww', 'sweet-potato', 'oatmeal'] },
-  { id: 'protein', n: '03', title: 'Protein', jp: '主菜', groups: ['protein'], foods: ['chicken-teriyaki', 'chicken-grilled', 'salmon', 'shrimp-garlic', 'beef-yakiniku', 'tofu', 'egg'] },
-  { id: 'veg', n: '04', title: 'Vegetables', jp: '副菜', groups: ['vegetable'], foods: ['broccoli', 'bok-choy', 'spinach', 'carrot', 'cucumber-salad', 'edamame', 'mixed-veg'] },
-  { id: 'fruit', n: '05', title: 'Fruits & sides', jp: '果物', groups: ['fruit', 'side'], foods: ['kiwi', 'orange', 'grapes', 'mango', 'papaya', 'berries', 'greek-yoghurt', 'nuts'] },
+  { id: 'carb', n: '02', title: 'Carbohydrates', jp: '主食', groups: ['carb'], foods: ['rice-white', 'rice-brown', 'soba', 'udon', 'potato', 'sweet-potato', 'sourdough', 'bread-ww', 'oatmeal'] },
+  { id: 'protein', n: '03', title: 'Protein', jp: '主菜', groups: ['protein'], foods: ['chicken-teriyaki', 'chicken-katsu', 'chicken-grilled', 'salmon', 'shrimp-garlic', 'beef-yakiniku', 'gyoza', 'tofu', 'egg', 'tamagoyaki'] },
+  { id: 'veg', n: '04', title: 'Vegetables', jp: '副菜', groups: ['vegetable'], foods: ['broccoli', 'bok-choy', 'spinach', 'carrot', 'cucumber-salad', 'tomato', 'edamame', 'mixed-veg'] },
+  { id: 'fruit', n: '05', title: 'Fruits & sides', jp: '果物', groups: ['fruit', 'side'], foods: ['kiwi', 'orange', 'grapes', 'mango', 'papaya', 'strawberry', 'berries', 'greek-yoghurt', 'nuts', 'kimchi', 'tsukemono'] },
   { id: 'top', n: '06', title: 'Sauces & toppings', jp: 'たれ', groups: ['sauce', 'topping'], foods: ['sauce-sesame', 'sauce-teriyaki', 'sauce-garlic', 'sauce-lemon', 'sesame-seeds', 'spring-onion', 'fried-shallots'] },
 ]
 

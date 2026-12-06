@@ -3,97 +3,6 @@
  "generated": "2026-12-06",
  "assets": [
   {
-   "id": "steamed-rice",
-   "name": "Steamed rice",
-   "type": "cooked",
-   "category": "carbohydrates",
-   "foodIds": [
-    "rice-white"
-   ],
-   "path": "/assets/food/cooked/carbohydrates/steamed-rice.webp",
-   "width": 345,
-   "height": 144,
-   "format": "webp",
-   "transparent": true,
-   "tone": "#e6d3b4",
-   "status": "final",
-   "arrange": {
-    "mode": "bed",
-    "rotate": 180
-   },
-   "source": {
-    "site": "Wikimedia Commons",
-    "title": "File:Cooked white rice.jpg",
-    "url": "https://commons.wikimedia.org/wiki/File:Cooked_white_rice.jpg",
-    "author": "Calgary Reviews from Calgary, Canada",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "attribution": "“Cooked white rice” by Calgary Reviews from Calgary, Canada, CC BY 2.0, via Wikimedia Commons",
-    "modifications": "cropped, food texture masked to a natural edge for 6AMBOX"
-   }
-  },
-  {
-   "id": "brown-rice",
-   "name": "Brown rice",
-   "type": "cooked",
-   "category": "carbohydrates",
-   "foodIds": [
-    "rice-brown"
-   ],
-   "path": "/assets/food/cooked/carbohydrates/brown-rice.webp",
-   "width": 423,
-   "height": 230,
-   "format": "webp",
-   "transparent": true,
-   "tone": "#d8c4ab",
-   "status": "final",
-   "arrange": {
-    "mode": "bed",
-    "rotate": 180
-   },
-   "source": {
-    "site": "Wikimedia Commons",
-    "title": "File:Bowl of Cooked Brown Rice.jpg",
-    "url": "https://commons.wikimedia.org/wiki/File:Bowl_of_Cooked_Brown_Rice.jpg",
-    "author": "Ceeseven",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "attribution": "“Bowl of Cooked Brown Rice” by Ceeseven, CC BY-SA 4.0, via Wikimedia Commons",
-    "modifications": "cropped, food texture masked to a natural edge for 6AMBOX"
-   }
-  },
-  {
-   "id": "soba-noodles",
-   "name": "Soba noodles",
-   "type": "cooked",
-   "category": "carbohydrates",
-   "foodIds": [
-    "soba"
-   ],
-   "path": "/assets/food/cooked/carbohydrates/soba-noodles.webp",
-   "width": 249,
-   "height": 128,
-   "format": "webp",
-   "transparent": true,
-   "tone": "#4f3812",
-   "status": "final",
-   "arrange": {
-    "mode": "bed",
-    "rotate": 180,
-    "scale": 1.1
-   },
-   "source": {
-    "site": "Wikimedia Commons",
-    "title": "File:Soba Noodle Bowl.jpg",
-    "url": "https://commons.wikimedia.org/wiki/File:Soba_Noodle_Bowl.jpg",
-    "author": "HarshLight",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "attribution": "“Soba Noodle Bowl” by HarshLight, CC BY 2.0, via Wikimedia Commons",
-    "modifications": "cropped, food texture masked to a natural edge for 6AMBOX"
-   }
-  },
-  {
    "id": "sourdough-slice",
    "name": "Sourdough slice",
    "type": "cooked",
@@ -102,17 +11,18 @@
     "sourdough"
    ],
    "path": "/assets/food/cooked/carbohydrates/sourdough-slice.webp",
-   "width": 640,
-   "height": 248,
+   "width": 720,
+   "height": 279,
    "format": "webp",
    "transparent": true,
    "tone": "#a28c5f",
    "status": "final",
    "arrange": {
     "mode": "pieces",
+    "layout": "row",
     "pieceGrams": 45,
     "maxPieces": 4,
-    "rotate": 12,
+    "rotate": 10,
     "scale": 1.1
    },
    "source": {
@@ -124,38 +34,6 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "attribution": "“Slices of sourdough bread” by Angel Ganev, CC BY 2.0, via Wikimedia Commons",
     "modifications": "cropped, background removed, resized for 6AMBOX"
-   }
-  },
-  {
-   "id": "sweet-potato-roasted",
-   "name": "Roasted sweet potato",
-   "type": "cooked",
-   "category": "carbohydrates",
-   "foodIds": [
-    "sweet-potato"
-   ],
-   "path": "/assets/food/cooked/carbohydrates/sweet-potato-roasted.webp",
-   "width": 365,
-   "height": 129,
-   "format": "webp",
-   "transparent": true,
-   "tone": "#f58c01",
-   "status": "final",
-   "arrange": {
-    "mode": "pieces",
-    "pieceGrams": 25,
-    "maxPieces": 10,
-    "rotate": 180
-   },
-   "source": {
-    "site": "Wikimedia Commons",
-    "title": "File:Roasted sweet potato.jpg",
-    "url": "https://commons.wikimedia.org/wiki/File:Roasted_sweet_potato.jpg",
-    "author": "Silentpilot",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "attribution": "",
-    "modifications": "cropped, food texture masked to a natural edge for 6AMBOX"
    }
   },
   {
@@ -199,11 +77,11 @@
     "chicken-grilled"
    ],
    "path": "/assets/food/cooked/proteins/grilled-chicken-sliced.webp",
-   "width": 640,
-   "height": 380,
+   "width": 720,
+   "height": 427,
    "format": "webp",
    "transparent": true,
-   "tone": "#ae622f",
+   "tone": "#ae612f",
    "status": "final",
    "arrange": {
     "mode": "pieces",
@@ -231,8 +109,8 @@
     "broccoli"
    ],
    "path": "/assets/food/cooked/vegetables/steamed-broccoli.webp",
-   "width": 327,
-   "height": 640,
+   "width": 367,
+   "height": 720,
    "format": "webp",
    "transparent": true,
    "tone": "#4c5c24",
@@ -252,39 +130,6 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "attribution": "“Liat Portal for Foodie Disorder - Steamed Broccoli” by HaJunkiyada, CC BY-SA 4.0, via Wikimedia Commons",
     "modifications": "cropped, background removed, resized for 6AMBOX"
-   }
-  },
-  {
-   "id": "edamame-shelled",
-   "name": "Edamame",
-   "type": "cooked",
-   "category": "vegetables",
-   "foodIds": [
-    "edamame"
-   ],
-   "path": "/assets/food/cooked/vegetables/edamame-shelled.webp",
-   "width": 640,
-   "height": 640,
-   "format": "webp",
-   "transparent": true,
-   "tone": "#9dac72",
-   "status": "final",
-   "arrange": {
-    "mode": "pieces",
-    "pieceGrams": 18,
-    "maxPieces": 10,
-    "rotate": 180,
-    "scale": 1.1
-   },
-   "source": {
-    "site": "Wikimedia Commons",
-    "title": "File:Shelled edamame beans.jpg",
-    "url": "https://commons.wikimedia.org/wiki/File:Shelled_edamame_beans.jpg",
-    "author": "Fumikas Sagisavas",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "attribution": "",
-    "modifications": "cropped, food texture masked to a natural edge, resized for 6AMBOX"
    }
   },
   {
@@ -360,8 +205,8 @@
     "orange"
    ],
    "path": "/assets/food/cooked/fruits/orange-slice.webp",
-   "width": 640,
-   "height": 639,
+   "width": 720,
+   "height": 719,
    "format": "webp",
    "transparent": true,
    "tone": "#cc670c",
@@ -392,8 +237,8 @@
     "grapes"
    ],
    "path": "/assets/food/cooked/fruits/green-grapes.webp",
-   "width": 619,
-   "height": 640,
+   "width": 697,
+   "height": 720,
    "format": "webp",
    "transparent": true,
    "tone": "#7a813e",
@@ -421,12 +266,11 @@
    "type": "cooked",
    "category": "fruits",
    "foodIds": [
-    "strawberry",
-    "berries"
+    "strawberry"
    ],
    "path": "/assets/food/cooked/fruits/strawberry.webp",
-   "width": 509,
-   "height": 640,
+   "width": 573,
+   "height": 720,
    "format": "webp",
    "transparent": true,
    "tone": "#834648",
@@ -449,37 +293,6 @@
    }
   },
   {
-   "id": "greek-yoghurt",
-   "name": "Greek yoghurt",
-   "type": "cooked",
-   "category": "sides",
-   "foodIds": [
-    "greek-yoghurt"
-   ],
-   "path": "/assets/food/cooked/sides/greek-yoghurt.webp",
-   "width": 403,
-   "height": 211,
-   "format": "webp",
-   "transparent": true,
-   "tone": "#c6b89b",
-   "status": "final",
-   "arrange": {
-    "mode": "bed",
-    "rotate": 180,
-    "scale": 1.2
-   },
-   "source": {
-    "site": "Wikimedia Commons",
-    "title": "File:Turkish strained yogurt.jpg",
-    "url": "https://commons.wikimedia.org/wiki/File:Turkish_strained_yogurt.jpg",
-    "author": "Takeaway",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "attribution": "“Turkish strained yogurt” by Takeaway, CC BY-SA 4.0, via Wikimedia Commons",
-    "modifications": "cropped, food texture masked to a natural edge for 6AMBOX"
-   }
-  },
-  {
    "id": "spring-onion-chopped",
    "name": "Spring onion, chopped",
    "type": "cooked",
@@ -488,8 +301,8 @@
     "spring-onion"
    ],
    "path": "/assets/food/cooked/sides/spring-onion-chopped.webp",
-   "width": 640,
-   "height": 534,
+   "width": 720,
+   "height": 601,
    "format": "webp",
    "transparent": true,
    "tone": "#466507",
@@ -807,76 +620,12 @@
    }
   },
   {
-   "id": "garlic-shrimp",
-   "name": "Garlic shrimp",
-   "type": "cooked",
-   "category": "proteins",
-   "foodIds": [
-    "shrimp-garlic"
-   ],
-   "path": "/assets/food/cooked/proteins/garlic-shrimp.webp",
-   "width": 403,
-   "height": 360,
-   "format": "webp",
-   "transparent": true,
-   "tone": "#8b4f12",
-   "status": "final",
-   "arrange": {
-    "mode": "pieces",
-    "pieceGrams": 45,
-    "maxPieces": 4,
-    "rotate": 180
-   },
-   "source": {
-    "site": "Wikimedia Commons",
-    "title": "File:Gambas Al Ajillo (Spanish Garlic Shrimp).jpg",
-    "url": "https://commons.wikimedia.org/wiki/File:Gambas_Al_Ajillo_(Spanish_Garlic_Shrimp).jpg",
-    "author": "Banej",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "attribution": "“Gambas Al Ajillo (Spanish Garlic Shrimp)” by Banej, CC BY-SA 4.0, via Wikimedia Commons",
-    "modifications": "cropped, food texture masked to a natural edge for 6AMBOX"
-   }
-  },
-  {
-   "id": "beef-sliced-simmered",
-   "name": "Sliced beef (yakiniku / gyudon style)",
-   "type": "cooked",
-   "category": "proteins",
-   "foodIds": [
-    "beef-yakiniku"
-   ],
-   "path": "/assets/food/cooked/proteins/beef-sliced-simmered.webp",
-   "width": 537,
-   "height": 191,
-   "format": "webp",
-   "transparent": true,
-   "tone": "#a6784a",
-   "status": "final",
-   "arrange": {
-    "mode": "pieces",
-    "pieceGrams": 45,
-    "maxPieces": 4,
-    "rotate": 180
-   },
-   "source": {
-    "site": "Wikimedia Commons",
-    "title": "File:Gyuu-don 001.jpg",
-    "url": "https://commons.wikimedia.org/wiki/File:Gyuu-don_001.jpg",
-    "author": "Ocdp",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "attribution": "",
-    "modifications": "cropped, food texture masked to a natural edge for 6AMBOX"
-   }
-  },
-  {
    "id": "tamagoyaki",
    "name": "Tamagoyaki (rolled omelette)",
    "type": "cooked",
    "category": "proteins",
    "foodIds": [
-    "egg"
+    "tamagoyaki"
    ],
    "path": "/assets/food/cooked/proteins/tamagoyaki.webp",
    "width": 378,
@@ -887,9 +636,10 @@
    "status": "final",
    "arrange": {
     "mode": "pieces",
-    "pieceGrams": 50,
+    "layout": "row",
+    "pieceGrams": 30,
     "maxPieces": 4,
-    "rotate": 20
+    "rotate": 8
    },
    "source": {
     "site": "Wikimedia Commons",
@@ -911,11 +661,11 @@
     "avocado"
    ],
    "path": "/assets/food/cooked/vegetables/avocado-half.webp",
-   "width": 640,
-   "height": 628,
+   "width": 669,
+   "height": 656,
    "format": "webp",
    "transparent": true,
-   "tone": "#cdbd07",
+   "tone": "#cebe06",
    "status": "final",
    "arrange": {
     "mode": "pieces",
@@ -931,32 +681,6 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "attribution": "“Persea americana half fruit on white background” by Filo gèn', CC BY-SA 4.0, via Wikimedia Commons",
-    "modifications": "background removed, resized for 6AMBOX"
-   }
-  },
-  {
-   "id": "tofu-block-raw",
-   "name": "Firm tofu",
-   "type": "raw",
-   "category": "proteins",
-   "foodIds": [
-    "tofu"
-   ],
-   "path": "/assets/food/raw/proteins/tofu-block-raw.webp",
-   "width": 597,
-   "height": 492,
-   "format": "webp",
-   "transparent": true,
-   "tone": "#aeb3ab",
-   "status": "final",
-   "source": {
-    "site": "Wikimedia Commons",
-    "title": "File:Tofu Vegan Soja Sojaprodukt.JPG",
-    "url": "https://commons.wikimedia.org/wiki/File:Tofu_Vegan_Soja_Sojaprodukt.JPG",
-    "author": "Serife Gerenschier",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "attribution": "“Tofu Vegan Soja Sojaprodukt” by Serife Gerenschier, CC BY-SA 3.0, via Wikimedia Commons",
     "modifications": "background removed for 6AMBOX"
    }
   },
@@ -1011,6 +735,717 @@
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "attribution": "",
     "modifications": ""
+   }
+  },
+  {
+   "id": "steamed-rice",
+   "name": "Steamed rice",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "rice-white"
+   ],
+   "path": "/assets/food/cooked/carbohydrates/steamed-rice.webp",
+   "width": 1400,
+   "height": 1050,
+   "format": "webp",
+   "transparent": false,
+   "tone": "#bba27f",
+   "status": "final",
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:2023-05-20 18 50 21 Freshly cooked white rice in the Mountainview section of Ewing Township, Mercer County, New Jersey.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:2023-05-20_18_50_21_Freshly_cooked_white_rice_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+    "author": "Famartin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "“2023-05-20 18 50 21 Freshly cooked white rice in the Mountainview section of Ewing Township, Mercer County, New Jersey” by Famartin, CC BY-SA 4.0, via Wikimedia Commons",
+    "modifications": "cropped, cropped to the food surface, levels adjusted, resized for 6AMBOX"
+   }
+  },
+  {
+   "id": "brown-rice",
+   "name": "Brown rice",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "rice-brown"
+   ],
+   "path": "/assets/food/cooked/carbohydrates/brown-rice.webp",
+   "width": 960,
+   "height": 755,
+   "format": "webp",
+   "transparent": false,
+   "tone": "#cba170",
+   "status": "final",
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Brown rice 2.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Brown_rice_2.jpg",
+    "author": "ProjectManhattan",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "attribution": "“Brown rice 2” by ProjectManhattan, CC BY-SA 3.0, via Wikimedia Commons",
+    "modifications": "cropped, cropped to the food surface, levels adjusted for 6AMBOX"
+   }
+  },
+  {
+   "id": "soba-noodles",
+   "name": "Soba noodles",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "soba"
+   ],
+   "path": "/assets/food/cooked/carbohydrates/soba-noodles.webp",
+   "width": 729,
+   "height": 459,
+   "format": "webp",
+   "transparent": false,
+   "tone": "#d7c09f",
+   "status": "final",
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Mori-soba 002.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Mori-soba_002.jpg",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, cropped to the food surface, levels adjusted for 6AMBOX"
+   }
+  },
+  {
+   "id": "udon-noodles",
+   "name": "Udon noodles",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "udon"
+   ],
+   "path": "/assets/food/cooked/carbohydrates/udon-noodles.webp",
+   "width": 487,
+   "height": 340,
+   "format": "webp",
+   "transparent": false,
+   "tone": "#decfa4",
+   "status": "final",
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Musashino udon 001.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Musashino_udon_001.jpg",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, cropped to the food surface, levels adjusted for 6AMBOX"
+   }
+  },
+  {
+   "id": "edamame-shelled",
+   "name": "Edamame, shelled",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "edamame"
+   ],
+   "path": "/assets/food/cooked/vegetables/edamame-shelled.webp",
+   "width": 768,
+   "height": 768,
+   "format": "webp",
+   "transparent": false,
+   "tone": "#9eaf6f",
+   "status": "final",
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Shelled edamame beans.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Shelled_edamame_beans.jpg",
+    "author": "Fumikas Sagisavas",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, cropped to the food surface, levels adjusted for 6AMBOX"
+   }
+  },
+  {
+   "id": "greek-yoghurt",
+   "name": "Greek yoghurt",
+   "type": "cooked",
+   "category": "sides",
+   "foodIds": [
+    "greek-yoghurt"
+   ],
+   "path": "/assets/food/cooked/sides/greek-yoghurt.webp",
+   "width": 442,
+   "height": 249,
+   "format": "webp",
+   "transparent": false,
+   "tone": "#b6a681",
+   "status": "final",
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Turkish strained yogurt.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Turkish_strained_yogurt.jpg",
+    "author": "Takeaway",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "“Turkish strained yogurt” by Takeaway, CC BY-SA 4.0, via Wikimedia Commons",
+    "modifications": "cropped, cropped to the food surface, levels adjusted for 6AMBOX"
+   }
+  },
+  {
+   "id": "beef-sliced-simmered",
+   "name": "Simmered sliced beef",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "beef-yakiniku"
+   ],
+   "path": "/assets/food/cooked/proteins/beef-sliced-simmered.webp",
+   "width": 576,
+   "height": 217,
+   "format": "webp",
+   "transparent": false,
+   "tone": "#c78a4e",
+   "status": "final",
+   "arrange": {
+    "mode": "fill",
+    "tile": 1.0
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Gyuu-don 001.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Gyuu-don_001.jpg",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, cropped to the food surface, levels adjusted for 6AMBOX"
+   }
+  },
+  {
+   "id": "sweet-potato-chunks",
+   "name": "Sweet potato chunks (daigaku-imo)",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "sweet-potato"
+   ],
+   "path": "/assets/food/cooked/carbohydrates/sweet-potato-chunks.webp",
+   "width": 720,
+   "height": 488,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#cf7d21",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 110,
+    "maxPieces": 2,
+    "rotate": 20
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Daigaku-imo 001.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Daigaku-imo_001.jpg",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, background removed, resized for 6AMBOX"
+   }
+  },
+  {
+   "id": "boiled-potatoes",
+   "name": "Boiled potatoes",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "potato"
+   ],
+   "path": "/assets/food/cooked/carbohydrates/boiled-potatoes.webp",
+   "width": 696,
+   "height": 549,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#e6dcaf",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 110,
+    "maxPieces": 2,
+    "rotate": 30
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Boiled Potato 001.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Boiled_Potato_001.jpg",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, background removed for 6AMBOX"
+   }
+  },
+  {
+   "id": "chicken-katsu",
+   "name": "Chicken katsu",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "chicken-katsu"
+   ],
+   "path": "/assets/food/cooked/proteins/chicken-katsu.webp",
+   "width": 720,
+   "height": 328,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#b77220",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 120,
+    "maxPieces": 2,
+    "rotate": 8
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Chicken Cutlet 001.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Chicken_Cutlet_001.jpg",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, background removed, resized for 6AMBOX"
+   }
+  },
+  {
+   "id": "gyoza",
+   "name": "Gyoza (pan-fried)",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "gyoza"
+   ],
+   "path": "/assets/food/cooked/proteins/gyoza.webp",
+   "width": 451,
+   "height": 675,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#c59d39",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "row",
+    "pieceGrams": 25,
+    "maxPieces": 6,
+    "rotate": 8
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Gyōza 001.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Gy%C5%8Dza_001.jpg",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, background removed for 6AMBOX"
+   }
+  },
+  {
+   "id": "steamed-shrimp",
+   "name": "Steamed shrimp",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "shrimp-garlic"
+   ],
+   "path": "/assets/food/cooked/proteins/steamed-shrimp.webp",
+   "width": 720,
+   "height": 613,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#b97c51",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 16,
+    "maxPieces": 8,
+    "rotate": 180
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:NCI steamed shrimp.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:NCI_steamed_shrimp.jpg",
+    "author": "Unknown",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "attribution": "",
+    "modifications": "background removed, resized for 6AMBOX"
+   }
+  },
+  {
+   "id": "tofu-block",
+   "name": "Firm tofu",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "tofu"
+   ],
+   "path": "/assets/food/cooked/proteins/tofu-block.webp",
+   "width": 720,
+   "height": 708,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#f4e0b4",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 50,
+    "maxPieces": 3,
+    "rotate": 15,
+    "scale": 0.6
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Japanese tofu 001.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Japanese_tofu_001.jpg",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, background removed, resized for 6AMBOX"
+   }
+  },
+  {
+   "id": "spinach-goma-ae",
+   "name": "Spinach (goma-ae)",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "spinach"
+   ],
+   "path": "/assets/food/cooked/vegetables/spinach-goma-ae.webp",
+   "width": 720,
+   "height": 702,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#6e8a5b",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 60,
+    "maxPieces": 2,
+    "rotate": 40
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Spinach Goma-ae 001.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Spinach_Goma-ae_001.jpg",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, background removed, resized for 6AMBOX"
+   }
+  },
+  {
+   "id": "cherry-tomato",
+   "name": "Cherry tomato",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "tomato"
+   ],
+   "path": "/assets/food/cooked/vegetables/cherry-tomato.webp",
+   "width": 411,
+   "height": 435,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#ce3720",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 12,
+    "maxPieces": 8,
+    "rotate": 180,
+    "scale": 0.8
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Cherry Tomatoes.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Cherry_Tomatoes.jpg",
+    "author": "Revital Salomon",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "attribution": "“Cherry Tomatoes” by Revital Salomon, CC BY-SA 3.0, via Wikimedia Commons",
+    "modifications": "cropped, background removed for 6AMBOX"
+   }
+  },
+  {
+   "id": "nozawana-pickles",
+   "name": "Japanese pickles (nozawana)",
+   "type": "cooked",
+   "category": "sides",
+   "foodIds": [
+    "tsukemono"
+   ],
+   "path": "/assets/food/cooked/sides/nozawana-pickles.webp",
+   "width": 720,
+   "height": 444,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#677831",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 30,
+    "maxPieces": 2,
+    "rotate": 30
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Nozawana 001.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Nozawana_001.jpg",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, background removed, resized for 6AMBOX"
+   }
+  },
+  {
+   "id": "kimchi",
+   "name": "Kimchi",
+   "type": "cooked",
+   "category": "sides",
+   "foodIds": [
+    "kimchi"
+   ],
+   "path": "/assets/food/cooked/sides/kimchi.webp",
+   "width": 699,
+   "height": 576,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#c05c19",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 40,
+    "maxPieces": 2,
+    "rotate": 30
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Korean Kimchi.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Korean_Kimchi.jpg",
+    "author": "AhmadElq",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "“Korean Kimchi” by AhmadElq, CC BY-SA 4.0, via Wikimedia Commons",
+    "modifications": "cropped, background removed for 6AMBOX"
+   }
+  },
+  {
+   "id": "almond",
+   "name": "Almond",
+   "type": "cooked",
+   "category": "sides",
+   "foodIds": [
+    "nuts"
+   ],
+   "path": "/assets/food/cooked/sides/almond.webp",
+   "width": 356,
+   "height": 226,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#ca722c",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 2.5,
+    "maxPieces": 10,
+    "rotate": 180,
+    "scale": 0.75
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Almonds - in shell, shell cracked open, shelled, blanched.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Almonds_-_in_shell,_shell_cracked_open,_shelled,_blanched.jpg",
+    "author": "Ivar Leidus",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "“Almonds - in shell, shell cracked open, shelled, blanched” by Ivar Leidus, CC BY-SA 4.0, via Wikimedia Commons",
+    "modifications": "cropped, background removed for 6AMBOX"
+   }
+  },
+  {
+   "id": "boiled-egg-half",
+   "name": "Hard-boiled egg, halved",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "egg"
+   ],
+   "path": "/assets/food/cooked/proteins/boiled-egg-half.webp",
+   "width": 607,
+   "height": 720,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#f5ef00",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 25,
+    "maxPieces": 6,
+    "rotate": 40,
+    "scale": 0.85
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Overcooked hardboiled egg cut in half.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Overcooked_hardboiled_egg_cut_in_half.jpg",
+    "author": "Ll1324",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, levels adjusted, food texture masked to a natural edge, resized for 6AMBOX"
+   }
+  },
+  {
+   "id": "papaya-half",
+   "name": "Papaya, halved",
+   "type": "cooked",
+   "category": "fruits",
+   "foodIds": [
+    "papaya"
+   ],
+   "path": "/assets/food/cooked/fruits/papaya-half.webp",
+   "width": 720,
+   "height": 257,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#e87832",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 80,
+    "maxPieces": 2,
+    "rotate": 30,
+    "scale": 0.9
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Papaya - longitudinal section.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Papaya_-_longitudinal_section.jpg",
+    "author": "Ivar Leidus",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "“Papaya - longitudinal section” by Ivar Leidus, CC BY-SA 4.0, via Wikimedia Commons",
+    "modifications": "cropped, background removed, resized for 6AMBOX"
+   }
+  },
+  {
+   "id": "blueberries",
+   "name": "Blueberries",
+   "type": "cooked",
+   "category": "fruits",
+   "foodIds": [
+    "berries"
+   ],
+   "path": "/assets/food/cooked/fruits/blueberries.webp",
+   "width": 456,
+   "height": 208,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#535c75",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 35,
+    "maxPieces": 3,
+    "rotate": 25,
+    "scale": 0.9
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Isolated Blueberries.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Isolated_Blueberries.jpg",
+    "author": "Foodie Factor",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "attribution": "",
+    "modifications": "cropped, background removed for 6AMBOX"
+   }
+  },
+  {
+   "id": "bok-choy-steamed",
+   "name": "Steamed bok choy",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "bok-choy"
+   ],
+   "path": "/assets/food/cooked/vegetables/bok-choy-steamed.webp",
+   "width": 656,
+   "height": 365,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#8a9c67",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 60,
+    "maxPieces": 2,
+    "rotate": 30
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Steamed Bok Choy (4233203403).jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Steamed_Bok_Choy_(4233203403).jpg",
+    "author": "Jamie from Toronto, ON",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "attribution": "“Steamed Bok Choy (4233203403)” by Jamie from Toronto, ON, CC BY 2.0, via Wikimedia Commons",
+    "modifications": "cropped, background removed for 6AMBOX"
    }
   }
  ]

@@ -31,8 +31,14 @@ export interface AssetSource {
 
 /** How a cooked cut-out is arranged inside a compartment. */
 export interface AssetArrangement {
-  /** "bed": overlapping copies cover the well (rice, noodles, leaves). "pieces": separate items (cubes, florets, slices). */
-  mode: 'bed' | 'pieces'
+  /**
+   * "fill": a photo of the food surface shaped into one mound (rice, noodles, yoghurt).
+   * "pieces": separate cut-outs (cubes, florets, slices, dumplings).
+   * "bed": overlapping copies of a texture cut-out (legacy).
+   */
+  mode: 'fill' | 'pieces' | 'bed'
+  /** How pieces are grouped: a fanned row, a natural pile, or a loose scatter. */
+  layout?: 'row' | 'pile' | 'scatter'
   /** Grams represented by one copy of the cut-out (pieces mode). */
   pieceGrams?: number
   maxPieces?: number
@@ -40,6 +46,8 @@ export interface AssetArrangement {
   scale?: number
   /** Maximum random rotation, degrees (180 = any angle). */
   rotate?: number
+  /** Fill mode: zoom of the surface photo over the mound (1 = just covers it; larger = bigger grains). */
+  tile?: number
 }
 
 export interface FoodAsset {

@@ -17,6 +17,9 @@ export const STOCK_ALIAS: Record<string, { stockId: string; ratio: number }> = {
   'egg-scrambled': { stockId: 'egg', ratio: 1 },
   'chicken-teriyaki': { stockId: 'chicken-grilled', ratio: 0.85 },
   'cucumber-salad': { stockId: 'cucumber-salad', ratio: 0.9 },
+  // cooked dishes made from fridge staples
+  'chicken-katsu': { stockId: 'chicken-grilled', ratio: 0.85 },
+  tamagoyaki: { stockId: 'egg', ratio: 0.9 },
 }
 
 export const stockIdFor = (foodId: string) => STOCK_ALIAS[foodId]?.stockId ?? foodId

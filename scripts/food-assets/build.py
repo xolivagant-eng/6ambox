@@ -29,7 +29,7 @@ PUBLIC = os.path.join(ROOT, 'public')
 UA = {'User-Agent': 'FoodAssetFetcher/0.1 (low-volume personal project)'}
 API = 'https://commons.wikimedia.org/w/api.php'
 OK_LICENSE = re.compile(r'^(CC0|Public domain|PD|CC BY(-SA)? [0-9.]+)', re.I)
-MAX_SIDE = {'cooked': 640, 'raw': 640, 'meal': 1200}
+MAX_SIDE = {'cooked': 720, 'raw': 640, 'meal': 1200}
 
 
 def get(url):
@@ -143,8 +143,33 @@ def build(entry):
         W, H = img.size
         img = img.crop((int(x * W), int(y * H), int((x + w) * W), int((y + h) * H)))
         mods.append('cropped')
-    transparent = entry['type'] != 'meal' and entry.get('cutout', True)
-    if transparent and entry.get('mask') == 'blob':
+    if entry.get('levels'):
+        from PIL import ImageOps
+        img = ImageOps.autocontrast(img, cutoff=1, preserve_tone=True)
+        mods.append('levels adjusted')
+    transparent = entry['type'] != 'meal' and entry.get('cutout', True) and not entry.get('texture')
+    if entry.get('texture'):
+        from PIL import ImageOps
+        a = np.asarray(img).astype(np.float32)
+        if entry.get('whiteBalance'):
+            # Neutralise colour casts: map the brightest fifth of pixels to a warm cooked-rice white.
+            lum = a.mean(axis=2)
+            hi = a[lum >= np.percentile(lum, 80)].mean(axis=0)
+            a = np.clip(a * (np.array([246, 241, 230]) / hi), 0, 255)
+            mods.append('white-balanced')
+        if entry.get('seamless'):
+            # Seamless tile without mirror symmetry: a half-offset copy shows only in a narrow border band.
+            h, w = a.shape[:2]
+            rolled = np.roll(np.roll(a, h // 2, axis=0), w // 2, axis=1)
+            yy = np.minimum(np.arange(h), np.arange(h)[::-1]) / (h / 2)
+            xx = np.minimum(np.arange(w), np.arange(w)[::-1]) / (w / 2)
+            m = np.clip(np.minimum.outer(yy, xx) / 0.3, 0, 1)[..., None]
+            m = m * m * (3 - 2 * m)
+            a = a * m + rolled * (1 - m)
+            mods.append('made into a seamless tile')
+        img = ImageOps.autocontrast(Image.fromarray(a.astype(np.uint8)), cutoff=0.3, preserve_tone=True)
+        mods.append('cropped to the food surface, levels adjusted')
+    elif transparent and entry.get('mask') == 'blob':
         img = blob_mask(img, zlib.crc32(entry['id'].encode()))
         mods.append('food texture masked to a natural edge')
     elif transparent:
