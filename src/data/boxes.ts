@@ -12,18 +12,25 @@ export interface Compartment {
   /** Roughly how many grams fill this compartment. */
   capacity: number
   round?: boolean
+  /** Corner radius override for this well, in tray units (tray width = 1000). */
+  r?: number
 }
 
+export type TrayMaterial = 'lacquer' | 'wood' | 'glass' | 'plastic'
+
 export interface BoxStyle {
+  material: TrayMaterial
   shell: string
   rim: string
   well: string
   wellEdge: string
+  /** Outer corner radius, tray units (width = 1000). */
   radius: number
+  /** Default well corner radius, tray units. */
   wellRadius: number
+  /** Rim width as % of the tray's width (left/right) and height (top/bottom). */
   padding: number
   glass?: boolean
-  lid?: string
 }
 
 export interface BoxType {
@@ -34,6 +41,8 @@ export interface BoxType {
   aspect: number // width / height
   style: BoxStyle
   layouts: { id: string; name: string; compartments: Compartment[] }[]
+  /** Where the geometry came from, for future editing. */
+  geometrySource?: string
 }
 
 const C = (id: string, label: string, x: number, y: number, w: number, h: number, accepts: FoodGroup[], capacity: number, round = false): Compartment => ({
@@ -47,7 +56,7 @@ export const BOXES: BoxType[] = [
     jp: '和弁当',
     tagline: 'Lacquered two-tone box. A generous rice bed, a hero main and two small okazu wells.',
     aspect: 1.5,
-    style: { shell: '#231A16', rim: '#3A2A22', well: '#7E1E14', wellEdge: '#5E150D', radius: 22, wellRadius: 10, padding: 3.2 },
+    style: { material: 'lacquer', shell: '#231A16', rim: '#3A2A22', well: '#7E1E14', wellEdge: '#5E150D', radius: 40, wellRadius: 16, padding: 3.2 },
     layouts: [
       {
         id: 'classic-4',
@@ -79,7 +88,7 @@ export const BOXES: BoxType[] = [
     jp: '朝ごはん箱',
     tagline: 'A light birch box for the 6 a.m. rush — toast, eggs, fruit and a cup of yoghurt.',
     aspect: 1.35,
-    style: { shell: '#C9A878', rim: '#B8956A', well: '#F3E6CF', wellEdge: '#DCC7A3', radius: 18, wellRadius: 12, padding: 3.6 },
+    style: { material: 'wood', shell: '#C9A878', rim: '#B8956A', well: '#F3E6CF', wellEdge: '#DCC7A3', radius: 34, wellRadius: 20, padding: 3.6 },
     layouts: [
       {
         id: 'breakfast-5',
@@ -98,25 +107,46 @@ export const BOXES: BoxType[] = [
     id: 'glass',
     name: 'Glass Lunchbox',
     jp: 'ガラス容器',
-    tagline: 'Borosilicate, oven-safe, see-through. Three roomy wells for meal-prep lunches.',
-    aspect: 1.55,
-    style: { shell: 'rgba(214,226,224,0.55)', rim: '#9FB2AE', well: 'rgba(245,250,248,0.75)', wellEdge: 'rgba(120,150,146,0.45)', radius: 30, wellRadius: 20, padding: 4.2, glass: true, lid: '#3E5C58' },
+    tagline: 'Borosilicate, oven-safe, see-through. A tall side well and a T-divided main — or one long divider.',
+    aspect: 1.325,
+    geometrySource: 'Measured from a top-down product photo of a T-divider glass container (outer 876×661 px, divider at 38.7% of the interior) and the two-well glass boxes in the reference meal photos.',
+    style: { material: 'glass', shell: 'rgba(214,226,224,0.55)', rim: '#9FB2AE', well: 'rgba(250,252,251,0.6)', wellEdge: 'rgba(120,150,146,0.5)', radius: 92, wellRadius: 62, padding: 4, glass: true },
     layouts: [
       {
         id: 'glass-3',
-        name: 'Three wells',
+        name: 'T-divider (3 wells)',
         compartments: [
-          C('base', 'Base', 0, 0, 56, 100, ['carb'], 240),
-          C('protein', 'Protein', 59, 0, 41, 49, ['protein'], 160),
-          C('veg', 'Veg & fruit', 59, 52, 41, 48, ['vegetable', 'fruit', 'side'], 140),
+          C('protein', 'Main', 44.4, 0, 55.6, 47.1, ['carb', 'protein'], 220),
+          C('veg', 'Veg', 44.4, 53.7, 55.6, 46.3, ['vegetable', 'side'], 180),
+          C('base', 'Side', 0, 0, 38.7, 100, ['fruit', 'side', 'vegetable'], 200),
         ],
       },
       {
         id: 'glass-2',
         name: 'Two wells',
         compartments: [
-          C('main', 'Main', 0, 0, 62, 100, ['carb', 'protein'], 360),
-          C('side', 'Side', 65, 0, 35, 100, ['vegetable', 'fruit', 'side'], 180),
+          C('main', 'Main', 44.4, 0, 55.6, 100, ['carb', 'protein', 'vegetable'], 380),
+          C('side', 'Side', 0, 0, 38.7, 100, ['fruit', 'side', 'vegetable', 'carb'], 200),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'everyday',
+    name: 'Everyday Meal-prep Tray',
+    jp: '作り置き弁当',
+    tagline: 'The matte grey three-well tray: rice and main on the right, fruit and veg stacked on the left.',
+    aspect: 1.451,
+    geometrySource: 'Measured from a top-down product photo of a grey three-compartment tray (outer 971×669 px; left column 39.4% of the interior, split at 47.8% / 50.3%).',
+    style: { material: 'plastic', shell: '#54585B', rim: '#6A6E71', well: '#5E6265', wellEdge: '#45494B', radius: 74, wellRadius: 42, padding: 2 },
+    layouts: [
+      {
+        id: 'everyday-3',
+        name: 'Three wells',
+        compartments: [
+          C('fruit', 'Fruit', 0, 0, 39.4, 47.8, ['fruit', 'side'], 130),
+          C('veg', 'Veg', 0, 50.3, 39.4, 49.7, ['vegetable', 'side'], 130),
+          C('main', 'Rice & main', 41.5, 0, 58.5, 100, ['carb', 'protein'], 400),
         ],
       },
     ],
@@ -127,7 +157,7 @@ export const BOXES: BoxType[] = [
     jp: '自由弁当',
     tagline: 'Pick a grid, rename the wells, move food wherever you like.',
     aspect: 1.45,
-    style: { shell: '#56602C', rim: '#46501F', well: '#F2EAD9', wellEdge: '#D9CBB0', radius: 20, wellRadius: 12, padding: 3.4 },
+    style: { material: 'plastic', shell: '#56602C', rim: '#46501F', well: '#F2EAD9', wellEdge: '#D9CBB0', radius: 38, wellRadius: 20, padding: 3.4 },
     layouts: [
       {
         id: 'custom-2x2',
@@ -191,3 +221,51 @@ export const BENTO_STEPS: { id: string; n: string; title: string; jp: string; gr
 
 /** Sauces & toppings sit on top of another food rather than taking up a well. */
 export const isOverlay = (group: FoodGroup) => group === 'sauce' || group === 'topping'
+
+// ── Geometry ─────────────────────────────────────────────────
+// Tray geometry is pure data: every renderer works in "tray units" where the
+// tray is 1000 wide and 1000 / aspect tall.
+
+export interface WellGeometry {
+  comp: Compartment
+  x: number
+  y: number
+  w: number
+  h: number
+  r: number
+  /** SVG path of the well opening. */
+  d: string
+}
+
+export interface TrayGeometry {
+  W: number
+  H: number
+  outer: string
+  wells: WellGeometry[]
+}
+
+export function roundedRect(x: number, y: number, w: number, h: number, r: number): string {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2))
+  return `M${x + rr} ${y}H${x + w - rr}A${rr} ${rr} 0 0 1 ${x + w} ${y + rr}V${y + h - rr}A${rr} ${rr} 0 0 1 ${x + w - rr} ${y + h}H${x + rr}A${rr} ${rr} 0 0 1 ${x} ${y + h - rr}V${y + rr}A${rr} ${rr} 0 0 1 ${x + rr} ${y}Z`
+}
+
+const ellipsePath = (x: number, y: number, w: number, h: number) =>
+  `M${x} ${y + h / 2}A${w / 2} ${h / 2} 0 1 0 ${x + w} ${y + h / 2}A${w / 2} ${h / 2} 0 1 0 ${x} ${y + h / 2}Z`
+
+export function trayGeometry(box: BoxType, compartments: Compartment[]): TrayGeometry {
+  const W = 1000
+  const H = W / box.aspect
+  const px = (box.style.padding / 100) * W
+  const py = (box.style.padding / 100) * H
+  const iw = W - 2 * px
+  const ih = H - 2 * py
+  const wells = compartments.map((comp) => {
+    const x = px + (comp.x / 100) * iw
+    const y = py + (comp.y / 100) * ih
+    const w = (comp.w / 100) * iw
+    const h = (comp.h / 100) * ih
+    const r = comp.round ? Math.min(w, h) / 2 : Math.min(comp.r ?? box.style.wellRadius, w / 2, h / 2)
+    return { comp, x, y, w, h, r, d: comp.round ? ellipsePath(x, y, w, h) : roundedRect(x, y, w, h, r) }
+  })
+  return { W, H, outer: roundedRect(0, 0, W, H, box.style.radius), wells }
+}

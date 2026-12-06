@@ -1,0 +1,608 @@
+{
+ "$comment": "Curated sources for scripts/food-assets/build.py. crop = [x, y, w, h] as fractions of the image; mask \"blob\" = food-texture crop with a natural edge instead of background removal.",
+ "assets": [
+  {
+   "id": "steamed-rice",
+   "name": "Steamed rice",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "rice-white"
+   ],
+   "commons": "File:Cooked white rice.jpg",
+   "crop": [
+    0.27,
+    0.33,
+    0.36,
+    0.2
+   ],
+   "mask": "blob",
+   "arrange": {
+    "mode": "bed",
+    "rotate": 180
+   }
+  },
+  {
+   "id": "brown-rice",
+   "name": "Brown rice",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "rice-brown"
+   ],
+   "commons": "File:Bowl of Cooked Brown Rice.jpg",
+   "crop": [
+    0.28,
+    0.17,
+    0.44,
+    0.32
+   ],
+   "mask": "blob",
+   "arrange": {
+    "mode": "bed",
+    "rotate": 180
+   }
+  },
+  {
+   "id": "soba-noodles",
+   "name": "Soba noodles",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "soba"
+   ],
+   "commons": "File:Soba Noodle Bowl.jpg",
+   "crop": [
+    0.47,
+    0.58,
+    0.26,
+    0.2
+   ],
+   "mask": "blob",
+   "arrange": {
+    "mode": "bed",
+    "rotate": 180,
+    "scale": 1.1
+   }
+  },
+  {
+   "id": "sourdough-slice",
+   "name": "Sourdough slice",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "sourdough"
+   ],
+   "commons": "File:Slices of sourdough bread.jpg",
+   "crop": [
+    0.03,
+    0.55,
+    0.95,
+    0.42
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 45,
+    "maxPieces": 4,
+    "rotate": 12,
+    "scale": 1.1
+   }
+  },
+  {
+   "id": "sweet-potato-roasted",
+   "name": "Roasted sweet potato",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "sweet-potato"
+   ],
+   "commons": "File:Roasted sweet potato.jpg",
+   "crop": [
+    0.24,
+    0.21,
+    0.38,
+    0.24
+   ],
+   "mask": "blob",
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 25,
+    "maxPieces": 10,
+    "rotate": 180
+   }
+  },
+  {
+   "id": "chicken-teriyaki-sliced",
+   "name": "Chicken teriyaki",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "chicken-teriyaki"
+   ],
+   "commons": "File:Chicken teriyaki.jpg",
+   "crop": [
+    0.14,
+    0.2,
+    0.66,
+    0.62
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 55,
+    "maxPieces": 4,
+    "rotate": 20
+   }
+  },
+  {
+   "id": "grilled-chicken-sliced",
+   "name": "Grilled chicken",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "chicken-grilled"
+   ],
+   "commons": "File:Grilled Chicken Breasts (28905381261).jpg",
+   "crop": [
+    0.0,
+    0.3,
+    1.0,
+    0.7
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 55,
+    "maxPieces": 4,
+    "rotate": 20
+   }
+  },
+  {
+   "id": "steamed-broccoli",
+   "name": "Steamed broccoli",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "broccoli"
+   ],
+   "commons": "File:Liat Portal for Foodie Disorder - Steamed Broccoli.jpg",
+   "crop": [
+    0.25,
+    0.25,
+    0.5,
+    0.62
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 22,
+    "maxPieces": 10,
+    "rotate": 45
+   }
+  },
+  {
+   "id": "edamame-shelled",
+   "name": "Edamame",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "edamame"
+   ],
+   "commons": "File:Shelled edamame beans.jpg",
+   "crop": [
+    0.1,
+    0.1,
+    0.8,
+    0.8
+   ],
+   "mask": "blob",
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 18,
+    "maxPieces": 10,
+    "rotate": 180,
+    "scale": 1.1
+   }
+  },
+  {
+   "id": "kiwi-half",
+   "name": "Kiwi, halved",
+   "type": "cooked",
+   "category": "fruits",
+   "foodIds": [
+    "kiwi"
+   ],
+   "commons": "File:Kiwi aka.jpg",
+   "crop": [
+    0.55,
+    0.35,
+    0.45,
+    0.62
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 30,
+    "maxPieces": 6,
+    "rotate": 180
+   }
+  },
+  {
+   "id": "mango-cheek",
+   "name": "Mango, cut",
+   "type": "cooked",
+   "category": "fruits",
+   "foodIds": [
+    "mango"
+   ],
+   "commons": "File:Mangos - single and halved.jpg",
+   "crop": [
+    0.5,
+    0.18,
+    0.5,
+    0.66
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 45,
+    "maxPieces": 4,
+    "rotate": 180
+   }
+  },
+  {
+   "id": "orange-slice",
+   "name": "Orange slice",
+   "type": "cooked",
+   "category": "fruits",
+   "foodIds": [
+    "orange"
+   ],
+   "commons": "File:Orange sliced on white background.jpg",
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 30,
+    "maxPieces": 6,
+    "rotate": 180
+   }
+  },
+  {
+   "id": "green-grapes",
+   "name": "Green grapes",
+   "type": "cooked",
+   "category": "fruits",
+   "foodIds": [
+    "grapes"
+   ],
+   "commons": "File:Green grape cluster on a white background.jpg",
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 50,
+    "maxPieces": 4,
+    "rotate": 40
+   }
+  },
+  {
+   "id": "strawberry",
+   "name": "Strawberry",
+   "type": "cooked",
+   "category": "fruits",
+   "foodIds": [
+    "strawberry",
+    "berries"
+   ],
+   "commons": "File:A strawberry with achene.jpg",
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 14,
+    "maxPieces": 10,
+    "rotate": 60
+   }
+  },
+  {
+   "id": "greek-yoghurt",
+   "name": "Greek yoghurt",
+   "type": "cooked",
+   "category": "sides",
+   "foodIds": [
+    "greek-yoghurt"
+   ],
+   "commons": "File:Turkish strained yogurt.jpg",
+   "crop": [
+    0.3,
+    0.24,
+    0.42,
+    0.22
+   ],
+   "mask": "blob",
+   "arrange": {
+    "mode": "bed",
+    "rotate": 180,
+    "scale": 1.2
+   }
+  },
+  {
+   "id": "spring-onion-chopped",
+   "name": "Spring onion, chopped",
+   "type": "cooked",
+   "category": "sides",
+   "foodIds": [
+    "spring-onion"
+   ],
+   "commons": "File:Spring Onions (4411540848).jpg",
+   "crop": [
+    0.52,
+    0.3,
+    0.4,
+    0.5
+   ],
+   "mask": "blob",
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 2,
+    "maxPieces": 4,
+    "rotate": 180,
+    "scale": 0.45
+   }
+  },
+  {
+   "id": "broccoli-raw",
+   "name": "Broccoli",
+   "type": "raw",
+   "category": "vegetables",
+   "foodIds": [
+    "broccoli"
+   ],
+   "commons": "File:Good broccoli Deal!.jpg"
+  },
+  {
+   "id": "carrot-raw",
+   "name": "Carrot with tops",
+   "type": "raw",
+   "category": "vegetables",
+   "foodIds": [
+    "carrot"
+   ],
+   "commons": "File:Carrot vegetable on white background.jpg"
+  },
+  {
+   "id": "cucumber-raw",
+   "name": "Cucumber",
+   "type": "raw",
+   "category": "vegetables",
+   "foodIds": [
+    "cucumber-salad"
+   ],
+   "commons": "File:Cucumber from Denmark.jpg"
+  },
+  {
+   "id": "bell-pepper-raw",
+   "name": "Red bell pepper",
+   "type": "raw",
+   "category": "vegetables",
+   "foodIds": [
+    "bell-pepper"
+   ],
+   "commons": "File:Red bell pepper.jpg"
+  },
+  {
+   "id": "egg-raw",
+   "name": "Egg",
+   "type": "raw",
+   "category": "proteins",
+   "foodIds": [
+    "egg",
+    "egg-scrambled"
+   ],
+   "commons": "File:Egg on white background.jpg"
+  },
+  {
+   "id": "chicken-breast-raw",
+   "name": "Chicken breast",
+   "type": "raw",
+   "category": "proteins",
+   "foodIds": [
+    "chicken-grilled",
+    "chicken-teriyaki"
+   ],
+   "commons": "File:Kycklingfilé.jpg",
+   "crop": [
+    0.1,
+    0.25,
+    0.46,
+    0.58
+   ]
+  },
+  {
+   "id": "beef-raw",
+   "name": "Beef steak",
+   "type": "raw",
+   "category": "proteins",
+   "foodIds": [
+    "beef-yakiniku"
+   ],
+   "commons": "File:Raw beef steak, 2011.jpg"
+  },
+  {
+   "id": "kiwi-raw",
+   "name": "Kiwi",
+   "type": "raw",
+   "category": "fruits",
+   "foodIds": [
+    "kiwi"
+   ],
+   "commons": "File:Whole kiwifruit on white background.jpg"
+  },
+  {
+   "id": "mango-raw",
+   "name": "Mango",
+   "type": "raw",
+   "category": "fruits",
+   "foodIds": [
+    "mango"
+   ],
+   "commons": "File:Mangos - single and halved.jpg",
+   "crop": [
+    0.0,
+    0.18,
+    0.5,
+    0.66
+   ]
+  },
+  {
+   "id": "banana-raw",
+   "name": "Banana",
+   "type": "raw",
+   "category": "fruits",
+   "foodIds": [
+    "banana"
+   ],
+   "commons": "File:Banana on white background.jpg",
+   "crop": [
+    0.0,
+    0.12,
+    1.0,
+    0.76
+   ]
+  },
+  {
+   "id": "grilled-salmon-fillet",
+   "name": "Grilled salmon",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "salmon"
+   ],
+   "commons": "File:Grilled salmon (27426046515).jpg",
+   "crop": [
+    0.42,
+    0.3,
+    0.55,
+    0.26
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 60,
+    "maxPieces": 3,
+    "rotate": 15
+   }
+  },
+  {
+   "id": "garlic-shrimp",
+   "name": "Garlic shrimp",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "shrimp-garlic"
+   ],
+   "commons": "File:Gambas Al Ajillo (Spanish Garlic Shrimp).jpg",
+   "crop": [
+    0.22,
+    0.3,
+    0.42,
+    0.5
+   ],
+   "mask": "blob",
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 45,
+    "maxPieces": 4,
+    "rotate": 180
+   }
+  },
+  {
+   "id": "beef-sliced-simmered",
+   "name": "Sliced beef (yakiniku / gyudon style)",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "beef-yakiniku"
+   ],
+   "commons": "File:Gyuu-don 001.jpg",
+   "crop": [
+    0.22,
+    0.3,
+    0.56,
+    0.3
+   ],
+   "mask": "blob",
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 45,
+    "maxPieces": 4,
+    "rotate": 180
+   }
+  },
+  {
+   "id": "tamagoyaki",
+   "name": "Tamagoyaki (rolled omelette)",
+   "type": "cooked",
+   "category": "proteins",
+   "foodIds": [
+    "egg"
+   ],
+   "commons": "File:Tamagoyaki 01.JPG",
+   "crop": [
+    0.22,
+    0.36,
+    0.58,
+    0.4
+   ],
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 50,
+    "maxPieces": 4,
+    "rotate": 20
+   }
+  },
+  {
+   "id": "avocado-half",
+   "name": "Avocado, halved",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "avocado"
+   ],
+   "commons": "File:Persea americana half fruit on white background.jpg",
+   "arrange": {
+    "mode": "pieces",
+    "pieceGrams": 70,
+    "maxPieces": 3,
+    "rotate": 180
+   }
+  },
+  {
+   "id": "tofu-block-raw",
+   "name": "Firm tofu",
+   "type": "raw",
+   "category": "proteins",
+   "foodIds": [
+    "tofu"
+   ],
+   "commons": "File:Tofu Vegan Soja Sojaprodukt.JPG"
+  },
+  {
+   "id": "orange-raw",
+   "name": "Orange",
+   "type": "raw",
+   "category": "fruits",
+   "foodIds": [
+    "orange"
+   ],
+   "commons": "File:Oranges - whole-halved-segment.jpg",
+   "crop": [
+    0.02,
+    0.06,
+    0.46,
+    0.62
+   ]
+  },
+  {
+   "id": "gyudon-bowl",
+   "name": "Beef rice bowl",
+   "type": "meal",
+   "category": "lunch",
+   "foodIds": [],
+   "commons": "File:Gyuu-don 001.jpg",
+   "recipeIds": [
+    "r-yakiniku-bowl"
+   ],
+   "cutout": false
+  }
+ ]
+}

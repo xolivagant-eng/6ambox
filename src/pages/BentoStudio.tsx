@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Check, ChefHat, Copy, GripVertical, Layers, Pencil, RefreshCw, RotateCcw, Save, ShoppingBasket, Trash2, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BringToFront, Check, ChefHat, Copy, GripVertical, Layers, Minus, Move, Pencil, Plus, RefreshCw, RotateCcw, Save, SendToBack, ShoppingBasket, Shuffle, Trash2, X } from 'lucide-react'
+import { getFoodAsset } from '@/data/foodAssets'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Recipe } from '@/types'
 import { BOXES, BENTO_STEPS, isOverlay } from '@/data/boxes'
@@ -34,6 +35,7 @@ export default function BentoStudio() {
   const [saveOpen, setSaveOpen] = useState(false)
   const [shelfOpen, setShelfOpen] = useState(false)
   const [swapFor, setSwapFor] = useState<string | null>(null)
+  const [arrangeFor, setArrangeFor] = useState<string | null>(null)
   const [confirmDel, setConfirmDel] = useState<Recipe | null>(null)
   const [orderNo] = useState(() => String(Math.floor(1000 + Math.random() * 9000)))
   const loadedParam = useRef<string | null>(null)
@@ -195,7 +197,7 @@ export default function BentoStudio() {
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* ── Stage ── */}
-        <section className="xl:sticky xl:top-6 xl:self-start">
+        <section className="min-w-0 xl:sticky xl:top-6 xl:self-start">
           <div className="linen-bg relative overflow-hidden rounded-[28px] border border-beige px-5 pb-8 pt-6 sm:px-10">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -279,7 +281,7 @@ export default function BentoStudio() {
         </section>
 
         {/* ── Picker + receipt ── */}
-        <section>
+        <section className="min-w-0">
           <AnimatePresence mode="wait">
             <motion.div key={current.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.22 }}>
               <div className="mb-4 flex items-end justify-between">
@@ -421,8 +423,54 @@ export default function BentoStudio() {
                         </div>
                         <Stepper size="sm" value={p.grams} step={f.step} min={f.step} max={1000} onChange={(v) => b.setGrams(p.uid, v)} format={(v) => `${Math.round(v)} g`} />
                         <span className="hidden w-14 text-right font-mono text-[11px] text-muted sm:inline">{Math.round((f.per100g.kcal * p.grams) / 100)} kcal</span>
+                        {getFoodAsset(p.foodId, 'cooked') && (
+                          <div className="relative">
+                            <IconButton label={`Arrange ${f.name}`} onClick={() => { setArrangeFor(arrangeFor === p.uid ? null : p.uid); setSwapFor(null) }}>
+                              <Move size={15} />
+                            </IconButton>
+                            <AnimatePresence>
+                              {arrangeFor === p.uid && (
+                                <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute right-0 z-30 mt-1 w-60 rounded-xl border border-beige bg-paper p-2.5 shadow-[var(--shadow-lift)]">
+                                  <p className="mb-2 text-[10px] uppercase tracking-wider text-muted">Arrange {f.name.toLowerCase()}</p>
+                                  {(() => {
+                                    const a = p.arrange ?? {}
+                                    const nudge = (k: 'dx' | 'dy', d: number) => b.arrange(p.uid, { [k]: Math.max(-0.3, Math.min(0.3, +((a[k] ?? 0) + d).toFixed(2))) })
+                                    const btn = 'flex h-8 items-center justify-center gap-1 rounded-lg border border-beige bg-paper text-xs hover:border-sand hover:bg-linen'
+                                    return (
+                                      <div className="space-y-2">
+                                        <button type="button" className={`${btn} w-full`} onClick={() => b.arrange(p.uid, { seed: (a.seed ?? 0) + 1 })}><Shuffle size={13} /> Re-arrange naturally</button>
+                                        <div className="flex items-center justify-between gap-2 text-xs">
+                                          <span className="text-muted">Piece size</span>
+                                          <div className="flex items-center gap-1">
+                                            <button type="button" aria-label="Smaller pieces" className={`${btn} w-8`} onClick={() => b.arrange(p.uid, { scale: Math.max(0.6, +((a.scale ?? 1) - 0.1).toFixed(2)) })}><Minus size={13} /></button>
+                                            <span className="w-10 text-center font-mono">{Math.round((a.scale ?? 1) * 100)}%</span>
+                                            <button type="button" aria-label="Bigger pieces" className={`${btn} w-8`} onClick={() => b.arrange(p.uid, { scale: Math.min(1.6, +((a.scale ?? 1) + 0.1).toFixed(2)) })}><Plus size={13} /></button>
+                                          </div>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2 text-xs">
+                                          <span className="text-muted">Nudge</span>
+                                          <div className="grid grid-cols-4 gap-1">
+                                            <button type="button" aria-label="Nudge left" className={`${btn} w-8`} onClick={() => nudge('dx', -0.05)}><ArrowLeft size={13} /></button>
+                                            <button type="button" aria-label="Nudge up" className={`${btn} w-8`} onClick={() => nudge('dy', -0.05)}><ArrowUp size={13} /></button>
+                                            <button type="button" aria-label="Nudge down" className={`${btn} w-8`} onClick={() => nudge('dy', 0.05)}><ArrowDown size={13} /></button>
+                                            <button type="button" aria-label="Nudge right" className={`${btn} w-8`} onClick={() => nudge('dx', 0.05)}><ArrowRight size={13} /></button>
+                                          </div>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-1">
+                                          <button type="button" className={btn} onClick={() => b.arrange(p.uid, { z: (a.z ?? 0) + 1 })}><BringToFront size={13} /> Forward</button>
+                                          <button type="button" className={btn} onClick={() => b.arrange(p.uid, { z: (a.z ?? 0) - 1 })}><SendToBack size={13} /> Back</button>
+                                        </div>
+                                        <button type="button" className="w-full text-center text-[11px] text-muted underline decoration-dotted hover:text-tomato disabled:opacity-40" disabled={!p.arrange} onClick={() => b.arrange(p.uid, null)}>Reset arrangement</button>
+                                      </div>
+                                    )
+                                  })()}
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        )}
                         <div className="relative">
-                          <IconButton label={`Swap ${f.name}`} onClick={() => setSwapFor(swapFor === p.uid ? null : p.uid)}>
+                          <IconButton label={`Swap ${f.name}`} onClick={() => { setSwapFor(swapFor === p.uid ? null : p.uid); setArrangeFor(null) }}>
                             <RefreshCw size={15} />
                           </IconButton>
                           <AnimatePresence>

@@ -3,6 +3,7 @@ import { Camera, ImagePlus, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { ArchiveEntry } from '@/types'
 import { PlateArt } from '@/components/food/PlateArt'
+import { getMealAsset } from '@/data/foodAssets'
 import { NutritionLabel } from '@/components/food/NutritionLabel'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog, Modal } from '@/components/ui/Modal'
@@ -176,7 +177,7 @@ export default function Archive() {
             >
               <div className={cx('overflow-hidden rounded-2xl border border-beige bg-linen', i % 3 === 0 ? 'aspect-[4/5]' : i % 3 === 1 ? 'aspect-square' : 'aspect-[4/3]')}>
                 <div className="h-full w-full transition duration-700 group-hover:scale-[1.04]">
-                  {a.photo ? <img src={a.photo} alt={a.name} className="h-full w-full object-cover" /> : <PlateArt foods={a.artFoods} seed={a.id} alt={a.name} />}
+                  {a.photo || getMealAsset(a.recipeId) ? <img src={a.photo ?? getMealAsset(a.recipeId)!.path} alt={a.name} loading="lazy" className="h-full w-full object-cover" /> : <PlateArt foods={a.artFoods} seed={a.id} alt={a.name} />}
                 </div>
               </div>
               <div className="mt-2.5 flex items-start justify-between gap-2 px-0.5">
@@ -196,7 +197,7 @@ export default function Archive() {
         {current && (
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <div className="overflow-hidden rounded-2xl border border-beige">
-              {current.photo ? <img src={current.photo} alt={current.name} className="w-full object-cover" /> : <div className="aspect-[4/3]"><PlateArt foods={current.artFoods} seed={current.id} /></div>}
+              {current.photo || getMealAsset(current.recipeId) ? <img src={current.photo ?? getMealAsset(current.recipeId)!.path} alt={current.name} className="w-full object-cover" /> : <div className="aspect-[4/3]"><PlateArt foods={current.artFoods} seed={current.id} /></div>}
             </div>
             <div className="space-y-4">
               <div className="flex items-center justify-between">

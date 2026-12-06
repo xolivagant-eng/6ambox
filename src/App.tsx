@@ -6,6 +6,7 @@ import { Sidebar } from '@/components/navigation/Sidebar'
 import { SettingsDialog } from '@/components/navigation/SettingsDialog'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { Logo } from '@/components/navigation/Logo'
+import { ImageCredits } from '@/components/food/ImageCredits'
 import { useRoute, type RouteId } from '@/hooks/useRoute'
 
 const PAGES: Record<RouteId, ComponentType> = {
@@ -36,6 +37,7 @@ function Shell() {
   const { route } = useRoute()
   const { status, error } = useStore()
   const [settings, setSettings] = useState(false)
+  const [credits, setCredits] = useState(false)
   const Page = PAGES[route]
 
   if (status === 'loading')
@@ -69,11 +71,15 @@ function Shell() {
           </ErrorBoundary>
           <footer className="mt-16 flex flex-col gap-2 border-t border-beige pt-6 text-xs text-muted sm:flex-row sm:justify-between">
             <span>6AMBOX — your everyday food studio. Nutrition values are estimates based on USDA FoodData Central reference data; not medical advice.</span>
-            <span className="font-jp">毎朝、六時の台所から。</span>
+            <span className="flex items-center gap-3">
+              <button type="button" onClick={() => setCredits(true)} className="underline decoration-dotted underline-offset-2 hover:text-tomato">Image credits</button>
+              <span className="font-jp">毎朝、六時の台所から。</span>
+            </span>
           </footer>
         </div>
       </main>
       <SettingsDialog open={settings} onClose={() => setSettings(false)} />
+      <ImageCredits open={credits} onClose={() => setCredits(false)} />
     </div>
   )
 }

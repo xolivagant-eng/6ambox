@@ -3,6 +3,8 @@ import { useId } from 'react'
 import { getFood } from '@/data/foods'
 import type { Vessel } from '@/data/breakfast'
 import { ArtDefs, isOverlayArt, overlay, renderFood, rng } from '@/components/food/FoodArt'
+import { arrangePieces, FoodPieces, FoodShadowFilter } from '@/components/food/FoodComposition'
+import { getFoodAsset } from '@/data/foodAssets'
 
 interface Item {
   uid: string
@@ -110,6 +112,9 @@ export function BreakfastPreview({ vessel, items, seed }: { vessel: Vessel; item
   return (
     <svg viewBox="0 0 200 200" className="h-full w-full">
       <ArtDefs id={id} />
+      <defs>
+        <FoodShadowFilter id={`fs-${id}`} strength={0.32} scale={0.3} />
+      </defs>
       {isBoard ? (
         <g>
           <rect x="18" y="38" width="170" height="132" rx="22" fill="#2A2622" opacity="0.15" transform="translate(4 6)" />
@@ -141,11 +146,15 @@ export function BreakfastPreview({ vessel, items, seed }: { vessel: Vessel; item
               <clipPath id={`p-${id}-${i}`}>
                 <path d={`M${pos[0] - r} ${pos[1]} a ${r} ${r * 0.9} 0 1 0 ${r * 2} 0 a ${r} ${r * 0.9} 0 1 0 ${-r * 2} 0`} />
               </clipPath>
-              <g clipPath={`url(#p-${id}-${i})`}>
-                <svg x={pos[0] - r} y={pos[1] - r} width={r * 2} height={r * 2} viewBox={`0 0 ${r * 2} ${r * 2}`}>
-                  {renderFood(f.art, { w: r * 2, h: r * 2, fill: 1.15, rand: rng(seed + b.uid), id }, f.color)}
-                </svg>
-              </g>
+              {getFoodAsset(f.id, 'cooked') ? (
+                <FoodPieces asset={getFoodAsset(f.id, 'cooked')!} pieces={arrangePieces(getFoodAsset(f.id, 'cooked')!, { x: pos[0] - r, y: pos[1] - r * 0.9, w: r * 2, h: r * 1.8 }, b.grams, 1, seed + b.uid)} shadowId={`fs-${id}`} label={f.name} />
+              ) : (
+                <g clipPath={`url(#p-${id}-${i})`}>
+                  <svg x={pos[0] - r} y={pos[1] - r} width={r * 2} height={r * 2} viewBox={`0 0 ${r * 2} ${r * 2}`}>
+                    {renderFood(f.art, { w: r * 2, h: r * 2, fill: 1.15, rand: rng(seed + b.uid), id }, f.color)}
+                  </svg>
+                </g>
+              )}
             </motion.g>
           )
         })}
@@ -158,6 +167,13 @@ export function BreakfastPreview({ vessel, items, seed }: { vessel: Vessel; item
             const bw = vessel === 'bowl' ? 160 : baseW / n
             const bx = vessel === 'bowl' ? 20 + (i * 160) / n : 100 - baseW / 2 + i * bw
             const regionW = vessel === 'bowl' ? 160 / n : bw
+            const asset = getFoodAsset(f.id, 'cooked')
+            if (asset)
+              return (
+                <motion.g key={b.uid} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <FoodPieces asset={asset} pieces={arrangePieces(asset, { x: bx - 6, y: 20, w: regionW + 12, h: 160 }, b.grams, Math.min(1.1, 0.6 + b.grams / 200), seed + b.uid)} shadowId={`fs-${id}`} label={f.name} />
+                </motion.g>
+              )
             return (
               <motion.svg
                 key={b.uid}
@@ -187,11 +203,15 @@ export function BreakfastPreview({ vessel, items, seed }: { vessel: Vessel; item
               <clipPath id={`t-${id}-${i}`}>
                 <circle cx={cx} cy={cy} r={r} />
               </clipPath>
-              <g clipPath={`url(#t-${id}-${i})`}>
-                <svg x={cx - r} y={cy - r} width={r * 2} height={r * 2} viewBox={`0 0 ${r * 2} ${r * 2}`}>
-                  {renderFood(f.art, { w: r * 2, h: r * 2, fill: 1.1, rand: rng(seed + t.uid), id }, f.color)}
-                </svg>
-              </g>
+              {getFoodAsset(f.id, 'cooked') ? (
+                <FoodPieces asset={getFoodAsset(f.id, 'cooked')!} pieces={arrangePieces(getFoodAsset(f.id, 'cooked')!, { x: cx - r, y: cy - r, w: r * 2, h: r * 2 }, t.grams, 1, seed + t.uid)} shadowId={`fs-${id}`} label={f.name} />
+              ) : (
+                <g clipPath={`url(#t-${id}-${i})`}>
+                  <svg x={cx - r} y={cy - r} width={r * 2} height={r * 2} viewBox={`0 0 ${r * 2} ${r * 2}`}>
+                    {renderFood(f.art, { w: r * 2, h: r * 2, fill: 1.1, rand: rng(seed + t.uid), id }, f.color)}
+                  </svg>
+                </g>
+              )}
             </motion.g>
           )
         })}

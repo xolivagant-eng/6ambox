@@ -152,7 +152,7 @@ export default function Home() {
                 const ex = expiryLabel(i.expirationDate)
                 return (
                   <div key={i.id} className="flex items-center gap-3 px-4 py-2.5">
-                    <FoodThumb foodId={i.foodId} size={36} />
+                    <FoodThumb foodId={i.foodId} size={36} kind="raw" />
                     <span className="flex-1 text-sm">{i.name}</span>
                     <span className={cx('rounded-full px-2 py-0.5 font-mono text-[10px]', ex.tone === 'urgent' || ex.tone === 'expired' ? 'bg-tomato text-paper' : 'bg-mustard-soft text-soy')}>{ex.text}</span>
                   </div>

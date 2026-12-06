@@ -93,7 +93,7 @@ export default function Refrigerator() {
     return (
       <motion.article key={i.id} layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className={cx('card group relative flex flex-col overflow-hidden', empty && 'opacity-60')}>
         <div className="relative flex items-center justify-center bg-linen/60 pb-2 pt-4">
-          {i.image ? <img src={i.image} alt="" className="h-24 w-24 rounded-full object-cover" /> : <FoodThumb foodId={i.foodId} size={96} />}
+          {i.image ? <img src={i.image} alt="" className="h-24 w-24 rounded-full object-cover" /> : <FoodThumb foodId={i.foodId} size={96} kind="raw" />}
           <span className={cx('absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 font-mono text-[10px]', toneClass[ex.tone])}>{ex.text}</span>
           {lowS && <span className="absolute right-2.5 top-2.5 rounded-full bg-tomato-soft px-2 py-0.5 text-[10px] font-semibold text-tomato-deep">Low</span>}
         </div>
@@ -260,7 +260,7 @@ export default function Refrigerator() {
                     const ex = expiryLabel(i.expirationDate)
                     return (
                       <button key={i.id} onClick={() => { setEditing(i); setFormOpen(true) }} className="flex w-28 shrink-0 flex-col items-center rounded-xl p-2 text-center hover:bg-paper">
-                        {i.image ? <img src={i.image} alt="" className="h-16 w-16 rounded-full object-cover" /> : <FoodThumb foodId={i.foodId} size={64} />}
+                        {i.image ? <img src={i.image} alt="" className="h-16 w-16 rounded-full object-cover" /> : <FoodThumb foodId={i.foodId} size={64} kind="raw" />}
                         <span className="mt-1 line-clamp-2 text-xs font-medium">{i.name}</span>
                         <span className="font-mono text-[10px] text-muted">{prettyQty(i.quantity)} {i.unit}</span>
                         <span className={cx('mt-1 rounded-full px-1.5 font-mono text-[9px]', toneClass[ex.tone])}>{ex.text}</span>

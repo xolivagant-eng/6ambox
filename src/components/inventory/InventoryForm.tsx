@@ -78,7 +78,7 @@ export function InventoryForm({ open, onClose, onSave, item }: { open: boolean; 
       <form className="grid gap-4 sm:grid-cols-[120px_1fr]" onSubmit={(e) => { e.preventDefault(); submit() }}>
         <div className="flex flex-col items-center gap-2">
           <div className="relative h-28 w-28 overflow-hidden rounded-2xl border border-beige bg-linen">
-            {d.image ? <img src={d.image} alt="" className="h-full w-full object-cover" /> : <FoodThumb foodId={d.foodId} size={112} />}
+            {d.image ? <img src={d.image} alt="" className="h-full w-full object-cover" /> : <FoodThumb foodId={d.foodId} size={112} kind="raw" />}
             {d.image && (
               <button type="button" aria-label="Remove photo" onClick={() => set('image', undefined)} className="absolute right-1 top-1 rounded-full bg-paper/90 p-1">
                 <X size={12} />

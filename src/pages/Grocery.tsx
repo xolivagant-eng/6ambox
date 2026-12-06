@@ -62,7 +62,7 @@ function ShoppingList() {
       >
         {s.purchased && <PackageCheck size={14} />}
       </button>
-      <FoodThumb foodId={s.foodId} size={34} />
+      <FoodThumb foodId={s.foodId} size={34} kind="raw" />
       <div className="min-w-0 flex-1">
         <p className={cx('truncate text-sm font-medium', s.purchased && 'text-muted line-through')}>{s.name}</p>
         <p className="font-mono text-[10px] text-muted">{SOURCE_LABEL[s.source]}</p>

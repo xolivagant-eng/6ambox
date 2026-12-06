@@ -1,6 +1,8 @@
 import { useId, useMemo } from 'react'
 import { getFood } from '@/data/foods'
 import { ArtDefs, isOverlayArt, overlay, renderFood, rng } from './FoodArt'
+import { arrangePieces, FoodPieces, FoodShadowFilter } from './FoodComposition'
+import { getFoodAsset } from '@/data/foodAssets'
 import { cx } from '@/utils/format'
 
 const PLATES = [
@@ -13,6 +15,7 @@ const PLATES = [
 /**
  * Editorial "food photograph" composed from the dish's real ingredients:
  * a plate on linen, ingredients arranged in wedges, sauces & toppings scattered on top.
+ * Foods with a cooked photo cut-out from the asset library are placed as real food; the rest are illustrated.
  */
 export function PlateArt({ foods, seed, className, photo, alt }: { foods: string[]; seed: string; className?: string; photo?: string; alt?: string }) {
   const id = useId().replace(/:/g, '')
@@ -36,6 +39,10 @@ export function PlateArt({ foods, seed, className, photo, alt }: { foods: string
           <rect width="4" height="4" fill="#EBDFCB" />
           <path d="M0 0.5H4M0.5 0V4" stroke="#DCCDB3" strokeWidth="0.4" />
         </pattern>
+        <FoodShadowFilter id={`fs-${id}`} strength={0.35} scale={0.18} />
+        <clipPath id={`well-${id}`}>
+          <circle r="39" />
+        </clipPath>
         <radialGradient id={`light-${id}`} cx="30%" cy="20%" r="90%">
           <stop offset="0%" stopColor="#fff" stopOpacity="0.35" />
           <stop offset="100%" stopColor="#000" stopOpacity="0.12" />
@@ -52,6 +59,25 @@ export function PlateArt({ foods, seed, className, photo, alt }: { foods: string
             const a0 = (i / n) * Math.PI * 2
             const a1 = ((i + 1) / n) * Math.PI * 2
             const path = n === 1 ? `M${-R} 0 a ${R} ${R} 0 1 0 ${R * 2} 0 a ${R} ${R} 0 1 0 ${-R * 2} 0` : `M0 0 L${Math.cos(a0) * R} ${Math.sin(a0) * R} A ${R} ${R} 0 0 1 ${Math.cos(a1) * R} ${Math.sin(a1) * R} Z`
+            const asset = getFoodAsset(f.id, 'cooked')
+            if (asset) {
+              const bed = asset.arrange?.mode === 'bed'
+              const mid = (a0 + a1) / 2
+              const c = n === 1 ? { x: 0, y: 0 } : { x: Math.cos(mid) * R * 0.52, y: Math.sin(mid) * R * 0.52 }
+              const size = n === 1 ? R * 1.7 : R * (n <= 2 ? 1.25 : 1.0)
+              const region = bed ? { x: -R, y: -R, w: R * 2, h: R * 2 } : { x: c.x - size / 2, y: c.y - size / 2, w: size, h: size }
+              const pieces = arrangePieces(asset, region, f.portion, bed ? 1 : 0.85, seed + f.id)
+              return (
+                <g key={f.id + i}>
+                  <clipPath id={`w-${id}-${i}`}>
+                    <path d={path} />
+                  </clipPath>
+                  <g clipPath={bed ? `url(#w-${id}-${i})` : `url(#well-${id})`}>
+                    <FoodPieces asset={asset} pieces={pieces} shadowId={`fs-${id}`} label={f.name} />
+                  </g>
+                </g>
+              )
+            }
             return (
               <g key={f.id + i}>
                 <clipPath id={`w-${id}-${i}`}>

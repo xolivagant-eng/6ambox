@@ -39,12 +39,55 @@ src/
   hooks/       useRoute (hash router) · useBentoBuilder
   utils/       nutrition · matching (stock / recipe ranking / deduction) · units · dates
 supabase/schema.sql   future tables + RLS + storage bucket
-public/references/    put design reference photos here
+public/assets/        food asset library (raw / cooked / meals), tray notes
+scripts/food-assets/  asset pipeline: sources.json → build.py → src/data/food-assets.json
 ```
 
 Stack: React 19, Vite, TypeScript, Tailwind CSS v4, Framer Motion, Lucide, Recharts, and `@supabase/supabase-js` (lazy-loaded, not used yet).
 
-**Images:** the food visuals are procedural SVG illustrations, so the app ships with no stock photos and needs no network. You can upload real photos for fridge items, recipes and archive entries. They are compressed and stored locally.
+**Images:** food comes from one shared asset library (see below). Foods without a photo yet fall back to procedural SVG illustrations, so nothing breaks offline. You can still upload your own photos for fridge items, recipes and archive entries. They are compressed and stored locally.
+
+## Food asset library & bento composition
+
+One manifest, `src/data/food-assets.json` (typed and indexed in `src/data/foodAssets.ts`), holds every food image in the app. Each entry records its id, name, category, type, path, size, transparency, source page, author, license, attribution text and the modifications made. It links to the food catalog by `foodIds` and to library recipes by `recipeIds`. **Nutrition is never stored with images**: it always comes from `src/data/foods.ts`.
+
+| Type | Used in | Folder |
+|------|---------|--------|
+| `cooked` transparent cut-outs of cooked or prepared portions | Bento Studio, Breakfast Builder, pickers, plated recipe covers | `public/assets/food/cooked/<category>/` |
+| `raw` ingredient photos | My Refrigerator, Grocery Journal, inventory form, use-soon lists | `public/assets/food/raw/<category>/` |
+| `meal` editorial photographs of finished dishes | Recipe cards, Food Archive | `public/assets/food/meals/<category>/` |
+
+Raw photos are never used to stand in for cooked food. Where a raw item is sold ready to eat (fruit, for example), the fridge may show the prepared cutout.
+
+**Pipeline** (`scripts/food-assets/`):
+- `sources.json` is the curated list of source files, crops and arrangement hints.
+- `build.py` fetches license metadata from the Wikimedia Commons API, downloads each image and crops it. It then either removes the background with `rembg` (isnet-general-use), with edge cleaning so no white halo remains, or masks a food-texture crop to a natural edge. Finally it trims and resizes the image, saves a WebP and rewrites the manifest.
+- `validate.py` checks files, transparency, licenses, attribution and catalog links.
+
+```bash
+pip install "rembg[cpu]" pillow numpy
+python3 scripts/food-assets/build.py            # rebuild everything
+python3 scripts/food-assets/build.py kiwi-half  # rebuild one asset
+python3 scripts/food-assets/validate.py
+```
+
+Only CC0, public-domain, CC BY and CC BY-SA files are accepted. Credits for every photograph are listed in the app under **Image credits** in the footer. CC BY-SA cutouts are adaptations shared under the same license.
+
+**Tray geometry** lives in `src/data/boxes.ts`. Each compartment is a rounded rectangle or ellipse measured in tray units (width = 1000), and `trayGeometry()` turns these into SVG paths. The *Everyday Meal-prep Tray* and *Glass Lunchbox* layouts were measured from top-down photos of the empty trays. To add a tray, add data only; the renderer doesn't change.
+
+**Composition** (`src/components/bento/BentoBox.tsx` + `src/components/food/FoodComposition.tsx`) renders one SVG in layers:
+1. Tray base.
+2. Compartment floors.
+3. Food, clipped to each compartment's own path.
+4. Wall shading cast onto the food.
+5. Rim and dividers, drawn above the food.
+6. Highlights.
+
+`arrangePieces()` lays out copies of a cutout with seeded jitter, rotation, size variation, overlap and back-to-front ordering:
+- **Beds** (rice, noodles) cover the well, and other food sits on top of them.
+- **Pieces** scale in count with the grams in the box.
+
+Each placement can be fine-tuned in Bento Studio (re-arrange, piece size, nudge, layer order). Those settings are saved with the meal.
 
 ### Enabling Supabase later
 1. Run `supabase/schema.sql` in your project.

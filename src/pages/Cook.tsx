@@ -101,7 +101,7 @@ export default function Cook() {
             const on = focus === i.id
             return (
               <button key={i.id} onClick={() => setFocus(on ? null : i.id)} className={cx('flex shrink-0 items-center gap-3 rounded-2xl border px-3 py-2 text-left transition', on ? 'border-tomato bg-tomato' : 'border-paper/15 bg-paper/5 hover:bg-paper/10')}>
-                <FoodThumb foodId={i.foodId} size={42} />
+                <FoodThumb foodId={i.foodId} size={42} kind="raw" />
                 <span>
                   <span className="block text-sm font-medium">{i.name}</span>
                   <span className={cx('font-mono text-[10px]', on ? 'text-paper' : ex.tone === 'urgent' || ex.tone === 'expired' ? 'text-tomato-soft' : 'text-mustard-soft')}>{ex.text}</span>

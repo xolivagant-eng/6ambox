@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import type { BentoConfig, BentoPlacement } from '@/types'
+import type { BentoConfig, BentoPlacement, PlacementArrange } from '@/types'
 import { getBox, getLayout, isOverlay, type Compartment } from '@/data/boxes'
 import { getFood } from '@/data/foods'
 import { uid } from '@/utils/id'
@@ -21,7 +21,9 @@ export function autoPlace(foodId: string, comps: Compartment[], placements: Bent
   }
   const matches = comps.filter((c) => c.accepts.includes(food.group))
   const pool = matches.length ? matches : comps
-  return [...pool].sort((a, b) => (b.capacity - used(b.id)) / b.capacity - (a.capacity - used(a.id)) / a.capacity)[0].id
+  // Prefer wells whose primary group is this food's group, then the one with the most free room.
+  const score = (c: Compartment) => (c.capacity - used(c.id)) / c.capacity + (c.accepts[0] === food.group ? 0.6 : 0)
+  return [...pool].sort((a, b) => score(b) - score(a))[0].id
 }
 
 export function useBentoBuilder(initial?: BentoConfig) {
@@ -46,6 +48,11 @@ export function useBentoBuilder(initial?: BentoConfig) {
   const remove = useCallback((u: string) => setPlacements((ps) => ps.filter((p) => p.uid !== u)), [])
   const removeFood = useCallback((foodId: string) => setPlacements((ps) => ps.filter((p) => p.foodId !== foodId)), [])
   const setGrams = useCallback((u: string, grams: number) => setPlacements((ps) => ps.map((p) => (p.uid === u ? { ...p, grams: Math.max(1, grams) } : p))), [])
+  const arrange = useCallback(
+    (u: string, patch: PlacementArrange | null) =>
+      setPlacements((ps) => ps.map((p) => (p.uid === u ? { ...p, arrange: patch === null ? undefined : { ...p.arrange, ...patch } } : p))),
+    [],
+  )
   const move = useCallback((u: string, compartmentId: string) => setPlacements((ps) => ps.map((p) => (p.uid === u ? { ...p, compartmentId } : p))), [])
   const swap = useCallback((u: string, foodId: string) => {
     const f = getFood(foodId)
@@ -96,5 +103,5 @@ export function useBentoBuilder(initial?: BentoConfig) {
 
   const config: BentoConfig = useMemo(() => ({ boxId, layoutId, compartmentLabels: labels, placements }), [boxId, layoutId, labels, placements])
 
-  return { box, layout, comps, placements, active, setActive, labels, setLabels, add, remove, removeFood, setGrams, move, swap, changeLayout, reset, load, config }
+  return { box, layout, comps, placements, active, setActive, labels, setLabels, add, remove, removeFood, setGrams, move, swap, arrange, changeLayout, reset, load, config }
 }

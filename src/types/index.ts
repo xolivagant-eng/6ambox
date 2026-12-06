@@ -122,6 +122,20 @@ export interface BentoPlacement {
   foodId: string
   grams: number
   compartmentId: string
+  /** Optional hand-tuning of how the food is arranged in its well (photo cut-outs). */
+  arrange?: PlacementArrange
+}
+
+export interface PlacementArrange {
+  /** Re-roll of the natural arrangement. */
+  seed?: number
+  /** Piece size multiplier, 0.6–1.6. */
+  scale?: number
+  /** Offset as a fraction of the well's width / height, −0.3…0.3. */
+  dx?: number
+  dy?: number
+  /** Layer order among foods sharing a well (higher = on top). */
+  z?: number
 }
 
 export interface BentoConfig {

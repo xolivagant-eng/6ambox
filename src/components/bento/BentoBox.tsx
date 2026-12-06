@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useId, useMemo, type DragEvent } from 'react'
+import { memo, useId, useMemo, type DragEvent, type ReactNode } from 'react'
 import type { BentoPlacement } from '@/types'
 import { getFood } from '@/data/foods'
-import { isOverlay, type BoxType, type Compartment } from '@/data/boxes'
+import { getFoodAsset } from '@/data/foodAssets'
+import { isOverlay, trayGeometry, type BoxType, type Compartment, type WellGeometry } from '@/data/boxes'
 import { ArtDefs, overlay, renderFood, rng } from '@/components/food/FoodArt'
+import { arrangePieces, FoodPieces, FoodShadowFilter, type Rect } from '@/components/food/FoodComposition'
 import { cx } from '@/utils/format'
 
 interface Props {
@@ -20,206 +22,323 @@ interface Props {
   className?: string
 }
 
-/** Leaf-shaped "baran" divider placed between foods sharing a well. */
-function Baran({ vertical, at }: { vertical: boolean; at: number }) {
-  const teeth = 9
-  let d = ''
-  for (let i = 0; i <= teeth; i++) {
-    const a = (i / teeth) * 100
-    const b = i % 2 ? 0 : 100
-    d += vertical ? `${i ? 'L' : 'M'}${b} ${a}` : `${i ? 'L' : 'M'}${a} ${b}`
-  }
-  return (
-    <div
-      className="pointer-events-none absolute z-10"
-      style={vertical ? { left: `${at}%`, top: '4%', height: '92%', width: 7, transform: 'translateX(-50%)' } : { top: `${at}%`, left: '4%', width: '92%', height: 7, transform: 'translateY(-50%)' }}
-    >
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full">
-        <path d={d} fill="#4F8A2E" />
-      </svg>
-    </div>
-  )
+/*
+ * Rendering layers (bottom → top), all in tray units (width 1000):
+ *  1. tray base           4. wall shading cast onto the food
+ *  2. compartment floors  5. rim + divider walls
+ *  3. food (clipped)      6. highlights / glass sheen
+ * Food is clipped to each well's own path, so nothing can cross a divider.
+ */
+
+interface Region extends Rect {
+  p: BentoPlacement
+  share: number
 }
 
-function CompartmentView({ comp, box, items, tops, label, active, interactive, showLabels, onClick, onDrop, seed }: {
-  comp: Compartment
-  box: BoxType
-  items: BentoPlacement[]
-  tops: BentoPlacement[]
-  label: string
-  active: boolean
-  interactive: boolean
-  showLabels: boolean
-  onClick?: () => void
-  onDrop?: (e: DragEvent) => void
-  seed: string
-}) {
-  const id = useId().replace(/:/g, '')
+/** Splits a well between foods along its long side, proportional to weight (min 22% each). */
+function splitWell(well: Rect, items: BentoPlacement[]): Region[] {
+  if (!items.length) return []
+  const raw = items.map((p) => Math.max(p.grams, 1))
+  const sum = raw.reduce((a, b) => a + b, 0)
+  let shares = raw.map((g) => Math.max(0.22, g / sum))
+  const s2 = shares.reduce((a, b) => a + b, 0)
+  shares = shares.map((x) => x / s2)
+  const horizontal = well.w >= well.h
+  let acc = 0
+  return items.map((p, i) => {
+    const start = acc
+    acc += shares[i]
+    return horizontal
+      ? { p, share: shares[i], x: well.x + start * well.w, y: well.y, w: shares[i] * well.w, h: well.h }
+      : { p, share: shares[i], x: well.x, y: well.y + start * well.h, w: well.w, h: shares[i] * well.h }
+  })
+}
+
+const grow = (r: Rect, by: number): Rect => ({ x: r.x - by, y: r.y - by, w: r.w + 2 * by, h: r.h + 2 * by })
+
+/** Green "baran" grass divider between two illustrated foods. */
+function Baran({ a, b, horizontal }: { a: Rect; b: Rect; horizontal: boolean }) {
+  const teeth = 9
+  let d = ''
+  if (horizontal) {
+    const x = b.x
+    const y0 = a.y + a.h * 0.05
+    const len = a.h * 0.9
+    for (let i = 0; i <= teeth; i++) d += `${i ? 'L' : 'M'}${x + (i % 2 ? -5 : 5)} ${y0 + (i / teeth) * len}`
+  } else {
+    const y = b.y
+    const x0 = a.x + a.w * 0.05
+    const len = a.w * 0.9
+    for (let i = 0; i <= teeth; i++) d += `${i ? 'L' : 'M'}${x0 + (i / teeth) * len} ${y + (i % 2 ? -5 : 5)}`
+  }
+  return <path d={`${d}`} fill="none" stroke="#4F8A2E" strokeWidth="7" strokeLinejoin="miter" />
+}
+
+const WellFood = memo(function WellFood({ well, items, tops, seed, shadowId }: { well: WellGeometry; items: BentoPlacement[]; tops: BentoPlacement[]; seed: string; shadowId: string }) {
+  const uid = useId().replace(/:/g, '')
+  const cap = well.comp.capacity
   const total = items.reduce((s, p) => s + p.grams, 0)
-  const fill = Math.max(0.3, Math.min(1.15, total / comp.capacity))
-  const vertical = (comp.w / comp.h) * box.aspect >= 1 // split side-by-side when wide
-  const style = box.style
+  const wellRect: Rect = { x: well.x, y: well.y, w: well.w, h: well.h }
+  const k = 100 / well.h // illustration scale: well height = 100 art units
 
-  // Region sizes proportional to weight, min 22%
-  const regions = useMemo(() => {
-    if (!items.length) return []
-    const raw = items.map((p) => Math.max(p.grams, 1))
-    const sum = raw.reduce((a, b) => a + b, 0)
-    let shares = raw.map((g) => Math.max(0.22, g / sum))
-    const s2 = shares.reduce((a, b) => a + b, 0)
-    shares = shares.map((x) => x / s2)
-    let acc = 0
-    return items.map((p, i) => {
-      const start = acc
-      acc += shares[i]
-      return { p, start, size: shares[i] }
-    })
-  }, [items])
+  const asset = (p: BentoPlacement) => getFoodAsset(p.foodId, 'cooked')
+  // Only carbohydrate beds (rice, noodles) sit underneath other food.
+  const beds = items.filter((p) => asset(p)?.arrange?.mode === 'bed' && getFood(p.foodId)?.group === 'carb')
+  // Layer order: hand-set z first, then the order the food was added.
+  const others = items.filter((p) => !beds.includes(p)).sort((a, b) => (a.arrange?.z ?? 0) - (b.arrange?.z ?? 0))
+  // A bed (rice, noodles) under other food covers the whole well, like rice under a topping.
+  const layered = beds.length > 0 && others.length > 0
+  const regions = layered ? [...splitWell(wellRect, beds), ...splitWell(wellRect, others)] : splitWell(wellRect, items)
+  const horizontal = well.w >= well.h
 
-  const pxAspect = (comp.w / comp.h) * box.aspect
+  const nodes: ReactNode[] = regions.map((rg) => {
+    const food = getFood(rg.p.foodId)
+    if (!food) return null
+    const a = asset(rg.p)
+    const isBed = a?.arrange?.mode === 'bed'
+    const fill = layered && !isBed ? rg.p.grams / (cap * rg.share) : layered ? total / cap : rg.p.grams / (cap * rg.share)
+    let body: ReactNode
+    const arr = rg.p.arrange
+    if (a) {
+      const region = grow(rg, Math.min(well.w, well.h) * 0.05)
+      const tuned = arr?.scale ? { ...a, arrange: { mode: 'pieces' as const, ...a.arrange, scale: (a.arrange?.scale ?? 1) * arr.scale } } : a
+      const pieces = arrangePieces(tuned, region, rg.p.grams, fill, `${seed}${rg.p.uid}${arr?.seed ?? ''}`)
+      body = (
+        <g transform={arr?.dx || arr?.dy ? `translate(${((arr.dx ?? 0) * well.w).toFixed(1)} ${((arr.dy ?? 0) * well.h).toFixed(1)})` : undefined}>
+          <FoodPieces asset={a} pieces={pieces} shadowId={shadowId} label={food.name} />
+        </g>
+      )
+    } else {
+      const w = rg.w * k
+      const h = rg.h * k
+      const id = `${uid}${rg.p.uid}`
+      body = (
+        <svg x={rg.x} y={rg.y} width={rg.w} height={rg.h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" overflow="visible">
+          <ArtDefs id={id} />
+          {renderFood(food.art, { w, h, fill: Math.max(0.3, Math.min(1.15, total / cap)), rand: rng(seed + rg.p.uid), id }, food.color)}
+        </svg>
+      )
+    }
+    return (
+      <motion.g
+        key={rg.p.uid}
+        initial={{ opacity: 0, scale: 0.86 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.9 }}
+        transition={{ type: 'spring', damping: 18, stiffness: 240 }}
+        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+      >
+        <title>{`${food.name} · ${Math.round(rg.p.grams)} g`}</title>
+        {body}
+      </motion.g>
+    )
+  })
+
+  // Baran only between two illustrated (non-photo) foods sharing a well.
+  const barans = layered
+    ? []
+    : regions.slice(1).flatMap((rg, i) => (!asset(rg.p) && !asset(regions[i].p) ? [<Baran key={`b${rg.p.uid}`} a={regions[i]} b={rg} horizontal={horizontal} />] : []))
 
   return (
-    <motion.div
-      layout
-      onClick={onClick}
-      onDragOver={interactive ? (e) => e.preventDefault() : undefined}
-      onDrop={onDrop}
-      role={interactive ? 'button' : undefined}
-      tabIndex={interactive ? 0 : undefined}
-      aria-label={interactive ? `${label} compartment${active ? ' (selected)' : ''}` : undefined}
-      onKeyDown={interactive ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick?.() : undefined}
-      className={cx('absolute overflow-hidden', interactive && 'cursor-pointer')}
-      style={{
-        left: `${comp.x}%`,
-        top: `${comp.y}%`,
-        width: `${comp.w}%`,
-        height: `${comp.h}%`,
-        borderRadius: comp.round ? '999px' : style.wellRadius,
-        background: style.well,
-        boxShadow: `inset 0 3px 8px ${style.glass ? 'rgba(60,90,88,.18)' : 'rgba(0,0,0,.28)'}, inset 0 0 0 1.5px ${style.wellEdge}`,
-        outline: active ? '3px solid #F4ECDF' : undefined,
-        outlineOffset: active ? -3 : undefined,
-      }}
-    >
-      {!items.length && !tops.length && (
-        <div className={cx('absolute inset-1.5 flex items-center justify-center border-2 border-dashed text-center', style.glass ? 'border-[#9FB2AE]' : 'border-white/25')} style={{ borderRadius: comp.round ? 999 : style.wellRadius - 3 }}>
-          <span className={cx('px-1 font-mono text-[9px] uppercase tracking-widest sm:text-[10px]', box.id === 'classic' ? 'text-white/55' : 'text-charcoal/40')}>{label}</span>
-        </div>
-      )}
-      <AnimatePresence initial={false}>
-        {regions.map(({ p, start, size }) => {
-          const food = getFood(p.foodId)
-          if (!food) return null
-          const w = vertical ? 100 * pxAspect * size : 100 * pxAspect
-          const h = vertical ? 100 : 100 * size
-          return (
-            <motion.div
-              key={p.uid}
-              layout
-              initial={{ scale: 0.4, opacity: 0, rotate: -6 }}
-              animate={{ scale: 1, opacity: 1, rotate: 0 }}
-              exit={{ scale: 0.5, opacity: 0 }}
-              transition={{ type: 'spring', damping: 17, stiffness: 260 }}
-              className="absolute"
-              style={vertical ? { left: `${start * 100}%`, top: 0, width: `${size * 100}%`, height: '100%' } : { top: `${start * 100}%`, left: 0, height: `${size * 100}%`, width: '100%' }}
-              title={`${food.name} · ${Math.round(p.grams)} g`}
-            >
-              <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-full w-full">
-                <ArtDefs id={`${id}${p.uid}`} />
-                {renderFood(food.art, { w, h, fill, rand: rng(seed + p.uid), id: `${id}${p.uid}` }, food.color)}
-              </svg>
-            </motion.div>
-          )
-        })}
-      </AnimatePresence>
-      {regions.slice(1).map(({ p, start }) => (
-        <Baran key={`b-${p.uid}`} vertical={vertical} at={start * 100} />
-      ))}
+    <>
+      <AnimatePresence initial={false}>{nodes}</AnimatePresence>
+      {barans}
       <AnimatePresence>
         {tops.map((t) => {
           const food = getFood(t.foodId)
           if (!food) return null
-          const w = 100 * pxAspect
           return (
-            <motion.svg
-              key={t.uid}
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              viewBox={`0 0 ${w} 100`}
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 z-20 h-full w-full"
-            >
-              {overlay(food.art, { w, h: 100, fill: 1, rand: rng(seed + t.uid), id }, t.grams / food.portion)}
-            </motion.svg>
+            <motion.g key={t.uid} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <svg x={well.x} y={well.y} width={well.w} height={well.h} viewBox={`0 0 ${well.w * k} 100`} preserveAspectRatio="none">
+                {overlay(food.art, { w: well.w * k, h: 100, fill: 1, rand: rng(seed + t.uid), id: uid }, t.grams / food.portion)}
+              </svg>
+            </motion.g>
           )
         })}
       </AnimatePresence>
-      {showLabels && (items.length > 0 || tops.length > 0) && (
-        <span className="absolute bottom-1 left-1.5 z-30 rounded-full bg-charcoal/70 px-1.5 py-px font-mono text-[8.5px] uppercase tracking-wider text-paper">
-          {label}
-          {total > comp.capacity * 1.1 && ' · full!'}
-        </span>
+    </>
+  )
+})
+
+function TrayDefs({ box, id, W, H }: { box: BoxType; id: string; W: number; H: number }) {
+  const s = box.style
+  return (
+    <defs>
+      <FoodShadowFilter id={`${id}-shadow`} strength={s.material === 'glass' ? 0.26 : 0.4} />
+      <filter id={`${id}-blur`} x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation={W * 0.009} />
+      </filter>
+      <linearGradient id={`${id}-shell`} x1="0" y1="0" x2="0.35" y2="1">
+        {s.material === 'glass' ? (
+          <>
+            <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.85" />
+            <stop offset="1" stopColor="#CFDCD9" stopOpacity="0.7" />
+          </>
+        ) : (
+          <>
+            <stop offset="0" stopColor={s.rim} />
+            <stop offset="0.55" stopColor={s.shell} />
+            <stop offset="1" stopColor={s.shell} />
+          </>
+        )}
+      </linearGradient>
+      <radialGradient id={`${id}-floor`} cx="0.5" cy="0.42" r="0.75">
+        <stop offset="0.55" stopColor="#000" stopOpacity="0" />
+        <stop offset="1" stopColor="#000" stopOpacity={s.material === 'glass' ? 0.06 : s.material === 'plastic' ? 0.2 : 0.16} />
+      </radialGradient>
+      <linearGradient id={`${id}-sheen`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0.2" stopColor="#fff" stopOpacity="0" />
+        <stop offset="0.38" stopColor="#fff" stopOpacity={s.material === 'glass' ? 0.22 : s.material === 'lacquer' ? 0.07 : 0.04} />
+        <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+      </linearGradient>
+      {s.material === 'wood' && (
+        <pattern id={`${id}-grain`} width={W} height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(4)">
+          <path d={`M0 7 Q${W / 4} 3 ${W / 2} 7 T${W} 7`} stroke="#8B6238" strokeOpacity="0.22" strokeWidth="1.4" fill="none" />
+        </pattern>
       )}
-      {active && <motion.span layoutId="active-well" className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] ring-[3px] ring-tomato ring-inset" />}
-    </motion.div>
+      {s.material === 'plastic' && (
+        <filter id={`${id}-matte`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4" result="n" />
+          <feColorMatrix in="n" type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncA type="linear" slope="0.07" />
+          </feComponentTransfer>
+          <feComposite in2="SourceGraphic" operator="in" />
+        </filter>
+      )}
+      <clipPath id={`${id}-outer`}>
+        <rect x="0" y="0" width={W} height={H} rx={s.radius} />
+      </clipPath>
+    </defs>
   )
 }
 
 export function BentoBox({ box, compartments, placements, labels, activeCompartment, onCompartmentClick, onDropFood, onMovePlacement, interactive = false, showLabels = true, className }: Props) {
-  const seed = box.id
-  const style = box.style
+  const id = useId().replace(/:/g, '')
+  const geo = useMemo(() => trayGeometry(box, compartments), [box, compartments])
+  const { W, H } = geo
+  const s = box.style
+  const glass = s.material === 'glass'
+  const wall = W * 0.012 // visible inner wall thickness
+
+  const byWell = useMemo(() => {
+    const m = new Map<string, { items: BentoPlacement[]; tops: BentoPlacement[] }>()
+    for (const w of geo.wells) m.set(w.comp.id, { items: [], tops: [] })
+    for (const p of placements) {
+      const slot = m.get(p.compartmentId)
+      if (!slot) continue
+      ;(isOverlay(getFood(p.foodId)?.group ?? 'carb') ? slot.tops : slot.items).push(p)
+    }
+    return m
+  }, [geo, placements])
+
+  const frame = `${geo.outer}${geo.wells.map((w) => w.d).join('')}`
+
   return (
-    <div className={cx('relative w-full', className)} style={{ aspectRatio: `${box.aspect}` }}>
-      {/* shadow */}
-      <div className="absolute inset-x-[4%] -bottom-[5%] h-[14%] rounded-[50%] bg-charcoal/25 blur-xl" />
-      <div
-        className="absolute inset-0"
-        style={{
-          borderRadius: style.radius,
-          background: style.glass ? `linear-gradient(160deg, rgba(255,255,255,.75), ${style.shell})` : `linear-gradient(160deg, ${style.rim}, ${style.shell} 55%)`,
-          boxShadow: style.glass
-            ? `inset 0 0 0 2px ${style.rim}, inset 0 0 0 6px rgba(255,255,255,.5), 0 24px 40px -20px rgba(40,60,58,.5)`
-            : `inset 0 1px 0 rgba(255,255,255,.15), inset 0 0 0 1px rgba(0,0,0,.25), 0 26px 40px -22px rgba(42,38,34,.7)`,
-        }}
-      >
-        {box.id === 'breakfast' && (
-          <div className="pointer-events-none absolute inset-0 opacity-30" style={{ borderRadius: style.radius, backgroundImage: 'repeating-linear-gradient(95deg, transparent 0 9px, rgba(120,80,40,.25) 9px 10px)' }} />
-        )}
-        {style.glass && style.lid && <div className="absolute -top-[3%] left-[8%] right-[8%] h-[4%] rounded-t-xl" style={{ background: style.lid, opacity: 0.85 }} />}
-        <div className="absolute" style={{ inset: `${style.padding}%` }}>
-          {compartments.map((c) => {
-            const here = placements.filter((p) => p.compartmentId === c.id)
-            const items = here.filter((p) => !isOverlay(getFood(p.foodId)?.group ?? 'carb'))
-            const tops = here.filter((p) => isOverlay(getFood(p.foodId)?.group ?? 'carb'))
-            return (
-              <CompartmentView
-                key={c.id}
-                comp={c}
-                box={box}
-                items={items}
-                tops={tops}
-                seed={seed + c.id}
-                label={labels?.[c.id] ?? c.label}
-                active={activeCompartment === c.id}
-                interactive={interactive}
-                showLabels={showLabels}
-                onClick={onCompartmentClick ? () => onCompartmentClick(c.id) : undefined}
-                onDrop={
-                  interactive
-                    ? (e) => {
-                        e.preventDefault()
-                        const food = e.dataTransfer.getData('application/x-6ambox-food')
-                        const move = e.dataTransfer.getData('application/x-6ambox-placement')
-                        if (food) onDropFood?.(food, c.id)
-                        else if (move) onMovePlacement?.(move, c.id)
-                      }
-                    : undefined
-                }
-              />
-            )
-          })}
-        </div>
+    <div className={cx('relative w-full select-none', className)} style={{ aspectRatio: `${box.aspect}` }}>
+      {/* contact shadow on the table */}
+      <div className="absolute inset-x-[4%] -bottom-[4%] h-[12%] rounded-[50%] bg-charcoal/30 blur-xl" />
+      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label={`${box.name} with ${placements.length} item${placements.length === 1 ? '' : 's'}`}>
+        <TrayDefs box={box} id={id} W={W} H={H} />
+        {geo.wells.map((w) => (
+          <clipPath key={w.comp.id} id={`${id}-clip-${w.comp.id}`}>
+            <path d={w.d} />
+          </clipPath>
+        ))}
+
+        {/* 1 · tray base */}
+        <path d={geo.outer} fill={`url(#${id}-shell)`} />
+        {s.material === 'wood' && <path d={geo.outer} fill={`url(#${id}-grain)`} />}
+
+        {/* 2 · compartment floors */}
+        {geo.wells.map((w) => (
+          <g key={w.comp.id}>
+            <path d={w.d} fill={s.well} />
+            <path d={w.d} fill={`url(#${id}-floor)`} />
+          </g>
+        ))}
+
+        {/* 3 · food, clipped to its own well */}
+        {geo.wells.map((w) => {
+          const slot = byWell.get(w.comp.id)!
+          return (
+            <g key={w.comp.id} clipPath={`url(#${id}-clip-${w.comp.id})`}>
+              <WellFood well={w} items={slot.items} tops={slot.tops} seed={box.id + w.comp.id} shadowId={`${id}-shadow`} />
+            </g>
+          )
+        })}
+
+        {/* 4 · wall shading cast onto food and floor */}
+        {geo.wells.map((w) => (
+          <g key={w.comp.id} clipPath={`url(#${id}-clip-${w.comp.id})`} pointerEvents="none">
+            <path d={w.d} fill="none" stroke={glass ? 'rgba(70,100,96,.28)' : 'rgba(0,0,0,.5)'} strokeWidth={wall * 3.2} filter={`url(#${id}-blur)`} transform={`translate(0 ${wall * 0.6})`} />
+            <path d={w.d} fill="none" stroke={s.wellEdge} strokeWidth={wall * 1.6} strokeOpacity={glass ? 0.9 : 0.85} />
+          </g>
+        ))}
+
+        {/* 5 · rim and dividers (drawn above the food) */}
+        <path d={frame} fillRule="evenodd" fill={`url(#${id}-shell)`} />
+        {s.material === 'wood' && <path d={frame} fillRule="evenodd" fill={`url(#${id}-grain)`} />}
+        {s.material === 'plastic' && <path d={frame} fillRule="evenodd" fill="#fff" filter={`url(#${id}-matte)`} />}
+
+        {/* 6 · highlights */}
+        <g pointerEvents="none" fill="none">
+          {geo.wells.map((w) => (
+            <path key={w.comp.id} d={w.d} stroke={glass ? '#ffffff' : 'rgba(255,255,255,.16)'} strokeWidth={glass ? 3 : 2} transform="translate(0 -1.5)" />
+          ))}
+          <path d={geo.outer} stroke={glass ? '#8FA6A2' : 'rgba(0,0,0,.35)'} strokeWidth={glass ? 3 : 2} />
+          <path d={geo.outer} stroke="rgba(255,255,255,.22)" strokeWidth="2" transform={`translate(${W * 0.004} ${W * 0.004}) scale(${1 - 0.008} ${1 - (0.008 * W) / H})`} />
+          {glass && <path d={geo.outer} stroke="rgba(255,255,255,.9)" strokeWidth={W * 0.008} transform={`translate(${W * 0.012} ${W * 0.012}) scale(${1 - 0.024} ${1 - (0.024 * W) / H})`} />}
+          <rect x="0" y="0" width={W} height={H} fill={`url(#${id}-sheen)`} clipPath={`url(#${id}-outer)`} />
+        </g>
+      </svg>
+
+      {/* interaction layer */}
+      <div className="absolute inset-0">
+        {geo.wells.map((w) => {
+          const slot = byWell.get(w.comp.id)!
+          const empty = !slot.items.length && !slot.tops.length
+          const label = labels?.[w.comp.id] ?? w.comp.label
+          const active = activeCompartment === w.comp.id
+          const total = slot.items.reduce((sum, p) => sum + p.grams, 0)
+          const radius = `${(w.r / w.w) * 100}% / ${(w.r / w.h) * 100}%`
+          const onDrop = interactive
+            ? (e: DragEvent) => {
+                e.preventDefault()
+                const food = e.dataTransfer.getData('application/x-6ambox-food')
+                const move = e.dataTransfer.getData('application/x-6ambox-placement')
+                if (food) onDropFood?.(food, w.comp.id)
+                else if (move) onMovePlacement?.(move, w.comp.id)
+              }
+            : undefined
+          return (
+            <div
+              key={w.comp.id}
+              onClick={onCompartmentClick ? () => onCompartmentClick(w.comp.id) : undefined}
+              onDragOver={interactive ? (e) => e.preventDefault() : undefined}
+              onDrop={onDrop}
+              role={interactive ? 'button' : undefined}
+              tabIndex={interactive ? 0 : undefined}
+              aria-label={interactive ? `${label} compartment${active ? ' (selected)' : ''}` : undefined}
+              onKeyDown={interactive ? (e) => (e.key === 'Enter' || e.key === ' ') && onCompartmentClick?.(w.comp.id) : undefined}
+              className={cx('absolute outline-none focus-visible:ring-2 focus-visible:ring-mustard', interactive && 'cursor-pointer')}
+              style={{ left: `${(w.x / W) * 100}%`, top: `${(w.y / H) * 100}%`, width: `${(w.w / W) * 100}%`, height: `${(w.h / H) * 100}%`, borderRadius: radius }}
+            >
+              {empty && (
+                <div className={cx('absolute inset-[7%] flex items-center justify-center border-2 border-dashed text-center', glass || s.material === 'wood' || box.id === 'custom' ? 'border-charcoal/20' : 'border-white/25')} style={{ borderRadius: radius }}>
+                  <span className={cx('px-1 font-mono text-[9px] uppercase tracking-widest sm:text-[10px]', glass || s.material === 'wood' || box.id === 'custom' ? 'text-charcoal/40' : 'text-white/55')}>{label}</span>
+                </div>
+              )}
+              {showLabels && !empty && (
+                <span className="absolute bottom-[6%] left-[6%] z-10 rounded-full bg-charcoal/70 px-1.5 py-px font-mono text-[8.5px] uppercase tracking-wider text-paper">
+                  {label}
+                  {total > w.comp.capacity * 1.1 && ' · full!'}
+                </span>
+              )}
+              {active && <motion.span layoutId={`active-well-${id}`} className="pointer-events-none absolute inset-0 ring-[3px] ring-tomato ring-inset" style={{ borderRadius: radius }} />}
+            </div>
+          )
+        })}
       </div>
     </div>
   )

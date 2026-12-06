@@ -299,7 +299,7 @@ export default function Nutrition() {
               <h3 className="mb-2 flex items-center gap-2 text-lg font-semibold"><Leaf size={16} className="text-olive" /> Soluble-fibre foods in your kitchen</h3>
               {solubleInStock.length ? (
                 <div className="flex flex-wrap gap-2">
-                  {solubleInStock.map((i) => <Badge key={i.id} tone="olive"><FoodThumb foodId={i.foodId} size={16} plate={false} /> {i.name}</Badge>)}
+                  {solubleInStock.map((i) => <Badge key={i.id} tone="olive"><FoodThumb foodId={i.foodId} size={16} plate={false} kind="raw" /> {i.name}</Badge>)}
                 </div>
               ) : (
                 <p className="text-sm text-muted">None in stock right now.</p>
