@@ -136,6 +136,8 @@ export interface PlacementArrange {
   dy?: number
   /** Layer order among foods sharing a well (higher = on top). */
   z?: number
+  /** Rotation of the whole portion, degrees. */
+  rot?: number
 }
 
 export interface BentoConfig {

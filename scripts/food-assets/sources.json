@@ -26,6 +26,24 @@
    }
   },
   {
+   "id": "wholewheat-slice",
+   "name": "Whole wheat bread slice",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "bread-ww"
+   ],
+   "commons": "File:2020-03-06 22 02 22 A single slice of Arnold Whole Grain 100% Wheat Bread in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "row",
+    "pieceGrams": 32,
+    "maxPieces": 3,
+    "rotate": 8,
+    "scale": 1.05
+   }
+  },
+  {
    "id": "chicken-teriyaki-sliced",
    "name": "Chicken teriyaki",
    "type": "cooked",
@@ -915,6 +933,24 @@
     "pieceGrams": 60,
     "maxPieces": 2,
     "rotate": 30
+   }
+  },
+  {
+   "id": "cucumber-slice",
+   "name": "Cucumber slice",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "cucumber-salad"
+   ],
+   "commons": "File:Cucumber1.jpg",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 8,
+    "maxPieces": 9,
+    "rotate": 180,
+    "scale": 0.8
    }
   }
  ]

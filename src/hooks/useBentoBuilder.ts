@@ -27,8 +27,8 @@ export function autoPlace(foodId: string, comps: Compartment[], placements: Bent
 }
 
 export function useBentoBuilder(initial?: BentoConfig) {
-  const [boxId, setBoxId] = useState(initial?.boxId ?? 'classic')
-  const [layoutId, setLayoutId] = useState(initial?.layoutId ?? getBox(initial?.boxId ?? 'classic').layouts[0].id)
+  const [boxId, setBoxId] = useState(initial?.boxId ?? 'everyday')
+  const [layoutId, setLayoutId] = useState(initial?.layoutId ?? getBox(initial?.boxId ?? 'everyday').layouts[0].id)
   const [labels, setLabels] = useState<Record<string, string>>(initial?.compartmentLabels ?? {})
   const [placements, setPlacements] = useState<BentoPlacement[]>(initial?.placements ?? [])
   const [active, setActive] = useState<string | null>(null)

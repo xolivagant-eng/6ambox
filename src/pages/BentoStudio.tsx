@@ -1,27 +1,32 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BringToFront, Check, ChefHat, Copy, GripVertical, Layers, Minus, Move, Pencil, Plus, RefreshCw, RotateCcw, Save, SendToBack, ShoppingBasket, Shuffle, Trash2, X } from 'lucide-react'
-import { getFoodAsset } from '@/data/foodAssets'
+import { ArrowLeft, ArrowRight, ChefHat, Check, Copy, Layers, Pencil, RotateCcw, Save, ShoppingBasket, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { getFoodAsset } from '@/data/foodAssets'
 import type { Recipe } from '@/types'
 import { BOXES, BENTO_STEPS, isOverlay } from '@/data/boxes'
-import { FOODS, getFood } from '@/data/foods'
+import { getFood } from '@/data/foods'
 import { BentoBox } from '@/components/bento/BentoBox'
 import { FoodThumb } from '@/components/food/FoodThumb'
 import { NutritionPanel } from '@/components/food/NutritionPanel'
+import { IngredientStrip, IngredientWheel, withPhoto } from '@/components/bento/IngredientBoard'
+import { PortionEditor } from '@/components/bento/PortionEditor'
 import { SaveMealDialog, type SaveMealValues } from '@/components/recipes/SaveMealDialog'
-import { Button, IconButton } from '@/components/ui/Button'
+import { Button } from '@/components/ui/Button'
 import { ConfirmDialog, Modal } from '@/components/ui/Modal'
-import { Badge, EmptyState, PageHeader, Stepper } from '@/components/ui/bits'
+import { EmptyState, PageHeader } from '@/components/ui/bits'
 import { useToast } from '@/components/ui/Toast'
-import { useBentoBuilder } from '@/hooks/useBentoBuilder'
+import { autoPlace, useBentoBuilder } from '@/hooks/useBentoBuilder'
 import { useNavigate, useRoute } from '@/hooks/useRoute'
 import { useStore } from '@/store/AppStore'
 import { checkNeed, toShoppingItems } from '@/utils/matching'
 import { bentoToRecipe } from '@/utils/mealToRecipe'
 import { placementsNutrition } from '@/utils/nutrition'
-import { gramsLabel } from '@/utils/units'
 import { cx } from '@/utils/format'
 import { uid } from '@/utils/id'
+
+const NOISE =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.1 0 0 0 0 0.05 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
 export default function BentoStudio() {
   const store = useStore()
@@ -34,8 +39,9 @@ export default function BentoStudio() {
   const [editing, setEditing] = useState<Recipe | null>(null)
   const [saveOpen, setSaveOpen] = useState(false)
   const [shelfOpen, setShelfOpen] = useState(false)
-  const [swapFor, setSwapFor] = useState<string | null>(null)
-  const [arrangeFor, setArrangeFor] = useState<string | null>(null)
+  const [editFor, setEditFor] = useState<string | null>(null)
+  const [flyers, setFlyers] = useState<{ key: string; src: string; cover: boolean; from: DOMRect; to: DOMRect }[]>([])
+  const stageRef = useRef<HTMLElement>(null)
   const [confirmDel, setConfirmDel] = useState<Recipe | null>(null)
   const loadedParam = useRef<string | null>(null)
 
@@ -50,7 +56,7 @@ export default function BentoStudio() {
       loadedParam.current = id
       b.load(r.bento)
       setEditing(r)
-      setStep(1)
+      setStep(0)
     }
   }, [params, data.recipes]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -58,14 +64,48 @@ export default function BentoStudio() {
   const totals = useMemo(() => placementsNutrition(b.placements), [b.placements])
   const compLabel = (id: string) => b.labels[id] ?? b.comps.find((c) => c.id === id)?.label ?? id
 
-  const countOf = (foodId: string) => b.placements.filter((p) => p.foodId === foodId).length
-  const onCard = (foodId: string) => {
-    if (countOf(foodId)) {
-      b.removeFood(foodId)
-    } else {
-      b.add(foodId)
+  const stepFoods = useMemo(() => withPhoto(current.foods), [current])
+  const editPlacement = b.placements.find((p) => p.uid === editFor)
+
+  /** Portions of a food in the box (for the dish badge). */
+  const countOf = (foodId: string) => {
+    const g = b.placements.filter((p) => p.foodId === foodId).reduce((s, p) => s + p.grams, 0)
+    const f = getFood(foodId)
+    return g && f ? Math.max(1, Math.round(g / f.portion)) : 0
+  }
+  /** Picking a dish adds a portion; picking it again adds another portion to the same spot. */
+  const onPick = (foodId: string, from?: HTMLElement) => {
+    const f = getFood(foodId)
+    const existing = b.placements.find((p) => p.foodId === foodId)
+    if (existing && f) b.setGrams(existing.uid, existing.grams + f.portion)
+    else b.add(foodId)
+    // The dish's food flies into the well it lands in.
+    const cid = existing?.compartmentId ?? autoPlace(foodId, b.comps, b.placements, b.active)
+    const to = stageRef.current?.querySelector(`[data-well="${cid}"]`)?.getBoundingClientRect()
+    const a = getFoodAsset(foodId, 'cooked')
+    if (from && to && a && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setFlyers((fs) => [...fs, { key: uid('fly'), src: a.path, cover: !a.transparent, from: from.getBoundingClientRect(), to }])
     }
   }
+
+  const stepTag = (
+    <div className="w-[228px] -rotate-2 rounded-[3px] bg-mustard px-4 pb-3 pt-2.5 text-charcoal shadow-[0_14px_24px_-12px_rgba(40,10,0,.7)]">
+      <p className="font-mono text-[10px] uppercase tracking-[0.2em]">
+        Step {current.n} of {String(BENTO_STEPS.length).padStart(2, '0')}
+      </p>
+      <p className="font-display text-[26px] font-semibold uppercase leading-[0.95] tracking-tight">{current.prompt}</p>
+      <p className="mt-1 text-[11px] leading-snug text-charcoal/70">Tap a dish to add it, tap again for another portion. <span className="hidden xl:inline">Scroll to turn the board.</span><span className="xl:hidden">Swipe the shelf for more.</span></p>
+      <div className="mt-2 flex items-center justify-between">
+        <button type="button" aria-label="Previous step" disabled={step === 0} onClick={() => setStep((s) => s - 1)} className="flex h-8 w-8 items-center justify-center rounded-full border border-charcoal/30 hover:bg-charcoal hover:text-paper disabled:opacity-30">
+          <ArrowLeft size={15} />
+        </button>
+        <span className="text-[11px] font-semibold uppercase tracking-wider">{step < BENTO_STEPS.length - 1 ? `Next: ${BENTO_STEPS[step + 1].short}` : 'Ready to save'}</span>
+        <button type="button" aria-label="Next step" disabled={step === BENTO_STEPS.length - 1} onClick={() => setStep((s) => s + 1)} className="flex h-8 w-8 items-center justify-center rounded-full bg-charcoal text-paper hover:bg-ink disabled:opacity-30">
+          <ArrowRight size={15} />
+        </button>
+      </div>
+    </div>
+  )
 
   const missingLines = useMemo(() => {
     const byFood = new Map<string, number>()
@@ -127,7 +167,7 @@ export default function BentoStudio() {
     b.load(r.bento)
     setEditing(r)
     setShelfOpen(false)
-    setStep(1)
+    setStep(0)
     toast({ tone: 'info', title: `Editing “${r.name}”` })
   }
 
@@ -149,7 +189,7 @@ export default function BentoStudio() {
             Bento <em className="font-normal italic text-tomato">Studio</em>
           </>
         }
-        intro="Pick a box, fill each well, and watch your lunch come together. Click a well to target it, drag food between wells, and save the box to your collection."
+        intro="Turn the board, pick a dish, and watch it land in your tray. Tap a well to choose where food goes, then fine-tune each portion — the nutrition sheet keeps count."
         actions={
           <>
             <Button icon={<Layers size={16} />} onClick={() => setShelfOpen(true)}>
@@ -169,376 +209,266 @@ export default function BentoStudio() {
         </div>
       )}
 
-      {/* Step rail */}
-      <ol className="scroll-thin mb-6 flex gap-2 overflow-x-auto pb-1">
-        {BENTO_STEPS.map((s, i) => {
-          const done = i === 0 ? true : b.placements.some((p) => s.foods.includes(p.foodId))
-          const on = step === i
-          return (
-            <li key={s.id} className="shrink-0">
-              <button
-                onClick={() => setStep(i)}
-                className={cx(
-                  'group flex items-center gap-2.5 rounded-full border py-1.5 pl-1.5 pr-4 text-left transition',
-                  on ? 'border-charcoal bg-charcoal text-paper' : 'border-beige bg-paper hover:border-sand',
-                )}
-              >
-                <span className={cx('flex h-7 w-7 items-center justify-center rounded-full font-mono text-[11px]', on ? 'bg-tomato text-paper' : done ? 'bg-olive text-paper' : 'bg-linen text-muted')}>
-                  {done && !on ? <Check size={14} /> : s.n}
-                </span>
-                <span className="text-sm font-medium">{s.title}</span>
-                <span className={cx('font-jp text-xs', on ? 'text-paper/60' : 'text-muted')}>{s.jp}</span>
-              </button>
-            </li>
-          )
-        })}
-      </ol>
+      {/* ── The stage: board · tray · nutrition ── */}
+      <section
+        ref={stageRef}
+        className="relative overflow-hidden rounded-[32px] text-paper xl:-mx-6"
+        style={{
+          background:
+            'radial-gradient(ellipse 60% 55% at 52% 46%, rgba(255,190,150,.20), transparent 70%), radial-gradient(ellipse at 50% 40%, #C2432C 0%, #B13722 50%, #7E2414 100%)',
+        }}
+      >
+        <div className="pointer-events-none absolute inset-0 opacity-60 mix-blend-multiply" style={{ backgroundImage: NOISE }} />
+        <div className="relative grid xl:min-h-[820px] xl:grid-cols-[236px_minmax(0,1fr)_288px]">
+          {/* left — the turning ingredient board */}
+          <div className="relative hidden xl:block">
+            <IngredientWheel stepKey={current.id} stepIndex={step} foods={stepFoods} countOf={countOf} onPick={onPick} onRemove={b.removeFood} />
+            <div className="absolute bottom-6 left-5 z-[130]">
+              {stepTag}
+            </div>
+          </div>
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        {/* ── Stage ── */}
-        <section className="min-w-0 xl:sticky xl:top-6 xl:self-start">
-          <div className="linen-bg relative overflow-hidden rounded-[28px] border border-beige px-5 pb-8 pt-6 sm:px-10">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="eyebrow">Live preview</p>
-                <p className="font-display text-2xl">
-                  {b.box.name} <span className="font-jp text-base text-muted">{b.box.jp}</span>
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
+          {/* centre — the tray */}
+          <div className="relative min-w-0 px-4 pb-8 pt-5 sm:px-6 xl:px-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <nav aria-label="Ingredient groups" className="flex flex-wrap gap-1.5">
+                {BENTO_STEPS.map((s, i) => {
+                  const on = step === i
+                  const done = b.placements.some((p) => s.foods.includes(p.foodId))
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => setStep(i)}
+                      aria-current={on ? 'step' : undefined}
+                      className={cx('flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3 text-[13px] font-medium transition', on ? 'bg-paper text-charcoal shadow-[0_6px_14px_-6px_rgba(0,0,0,.45)]' : 'bg-black/15 text-paper hover:bg-black/25')}
+                    >
+                      <span className={cx('flex h-6 w-6 items-center justify-center rounded-full font-mono text-[10px]', on ? 'bg-tomato text-paper' : done ? 'bg-paper/90 text-tomato' : 'bg-black/20 text-paper/80')}>
+                        {done && !on ? <Check size={12} /> : s.n}
+                      </span>
+                      {s.short}
+                    </button>
+                  )
+                })}
+              </nav>
+              <label className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-paper/75">
+                Tray
+                <select
+                  aria-label="Tray"
+                  value={b.box.id}
+                  onChange={(e) => b.changeLayout(e.target.value)}
+                  className="rounded-full border border-paper/30 bg-black/15 px-3 py-1 text-[13px] normal-case tracking-normal text-paper outline-none hover:bg-black/25 [&>option]:text-charcoal"
+                >
+                  {BOXES.map((x) => (
+                    <option key={x.id} value={x.id}>{x.name}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {b.box.layouts.length > 1 && (
+              <div className="mt-2 flex flex-wrap justify-end gap-1.5">
                 {b.box.layouts.map((l) => (
-                  <button key={l.id} onClick={() => b.changeLayout(b.box.id, l.id)} className={cx('chip', l.id === b.layout.id ? 'border-charcoal bg-charcoal text-paper' : 'border-sand bg-paper/80 text-ink hover:bg-paper')}>
+                  <button key={l.id} onClick={() => b.changeLayout(b.box.id, l.id)} className={cx('chip', l.id === b.layout.id ? 'border-paper bg-paper text-charcoal' : 'border-paper/30 text-paper hover:bg-black/15')}>
                     {l.name}
                   </button>
                 ))}
               </div>
-            </div>
-            <motion.div key={b.box.id + b.layout.id} initial={{ y: -30, opacity: 0, rotate: -2 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ type: 'spring', damping: 16, stiffness: 140 }} className="mx-auto max-w-[620px]">
-              <BentoBox
-                box={b.box}
-                compartments={b.comps}
-                placements={b.placements}
-                labels={b.labels}
-                activeCompartment={b.active}
-                interactive
-                onCompartmentClick={(id) => b.setActive(b.active === id ? null : id)}
-                onDropFood={(foodId, cid) => b.add(foodId, cid)}
-                onMovePlacement={(u, cid) => b.move(u, cid)}
-              />
-            </motion.div>
-            <div className="mx-auto mt-7 grid max-w-[620px] grid-cols-5 overflow-hidden rounded-2xl border border-beige bg-paper/85 text-center" aria-live="polite" aria-label="Nutrition of this box">
-              {[
-                { k: 'kcal', label: 'Energy', v: String(Math.round(totals.totals.kcal)), u: 'kcal' },
-                { k: 'protein', label: 'Protein', v: totals.totals.protein.toFixed(0), u: 'g' },
-                { k: 'carbs', label: 'Carbs', v: totals.totals.carbs.toFixed(0), u: 'g' },
-                { k: 'fat', label: 'Fat', v: totals.totals.fat.toFixed(0), u: 'g' },
-                { k: 'fiber', label: 'Fiber', v: totals.totals.fiber.toFixed(1), u: 'g' },
-              ].map((m, i) => (
-                <div key={m.k} className={cx('px-1 py-2.5 sm:py-3', i > 0 && 'border-l border-beige', i === 0 && 'bg-charcoal text-paper')}>
-                  <motion.p key={m.v} initial={{ opacity: 0.3, y: -3 }} animate={{ opacity: 1, y: 0 }} className="font-display text-lg leading-none tabular-nums sm:text-2xl" data-testid={`stage-${m.k}`}>
-                    {m.v}
-                    <span className={cx('ml-0.5 font-sans text-[10px] sm:text-xs', i === 0 ? 'text-paper/70' : 'text-muted')}>{m.u}</span>
-                  </motion.p>
-                  <p className={cx('mt-1 text-[10px] uppercase tracking-wider sm:text-[11px]', i === 0 ? 'text-paper/70' : 'text-muted')}>{m.label}</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-center text-[10px] text-muted">Estimated from USDA reference values · updates as you build</p>
-          </div>
-
-          {/* Compartment controls */}
-          <div className="mt-4 card p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="eyebrow">Compartments · click to target</p>
-              {b.active && (
-                <button onClick={() => b.setActive(null)} className="text-xs text-muted hover:text-charcoal">
-                  Auto-place instead
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {b.comps.map((c) => {
-                const g = b.placements.filter((p) => p.compartmentId === c.id && !isOverlay(getFood(p.foodId)?.group ?? 'carb')).reduce((s, p) => s + p.grams, 0)
-                const pct = Math.min(130, Math.round((g / c.capacity) * 100))
-                const on = b.active === c.id
-                return (
-                  <div key={c.id} className={cx('rounded-xl border p-2 transition', on ? 'border-tomato bg-tomato-soft/50' : 'border-beige')}>
-                    <div className="flex items-center gap-1">
-                      <input
-                        aria-label={`Rename ${c.label}`}
-                        value={b.labels[c.id] ?? c.label}
-                        onChange={(e) => b.setLabels({ ...b.labels, [c.id]: e.target.value.slice(0, 20) })}
-                        className="w-full min-w-0 bg-transparent text-sm font-medium outline-none focus:underline"
-                      />
-                      <button onClick={() => b.setActive(on ? null : c.id)} className={cx('shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold', on ? 'bg-tomato text-paper' : 'bg-linen text-ink hover:bg-beige')}>
-                        {on ? 'Target' : 'Select'}
-                      </button>
-                    </div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-linen">
-                      <div className={cx('h-full rounded-full transition-all', pct > 110 ? 'bg-tomato' : pct > 70 ? 'bg-olive' : 'bg-mustard')} style={{ width: `${Math.min(100, pct)}%` }} />
-                    </div>
-                    <p className="mt-1 font-mono text-[10px] text-muted">
-                      {Math.round(g)} / {c.capacity} g {pct > 110 && '· overfull'}
-                    </p>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Picker + receipt ── */}
-        <section className="min-w-0">
-          <AnimatePresence mode="wait">
-            <motion.div key={current.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.22 }}>
-              <div className="mb-4 flex items-end justify-between">
-                <div>
-                  <p className="font-mono text-xs text-tomato">STEP {current.n}</p>
-                  <h2 className="text-3xl font-semibold">
-                    {current.title} <span className="font-jp text-lg font-normal text-muted">{current.jp}</span>
-                  </h2>
-                </div>
-                <div className="flex gap-1">
-                  <IconButton label="Previous step" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
-                    <ArrowLeft size={18} />
-                  </IconButton>
-                  <IconButton label="Next step" disabled={step === BENTO_STEPS.length - 1} onClick={() => setStep((s) => s + 1)}>
-                    <ArrowRight size={18} />
-                  </IconButton>
-                </div>
-              </div>
-
-              {current.id === 'box' ? (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {BOXES.map((box) => {
-                    const on = box.id === b.box.id
-                    return (
-                      <button
-                        key={box.id}
-                        onClick={() => {
-                          b.changeLayout(box.id)
-                          setTimeout(() => setStep(1), 250)
-                        }}
-                        className={cx('group rounded-2xl border p-4 text-left transition', on ? 'border-charcoal bg-paper shadow-[var(--shadow-lift)]' : 'border-beige bg-paper/70 hover:-translate-y-0.5 hover:bg-paper hover:shadow-[var(--shadow-card)]')}
-                      >
-                        <div className="pointer-events-none mb-3 px-3 pt-2">
-                          <BentoBox box={box} compartments={box.layouts[0].compartments} placements={[]} showLabels={false} />
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <p className="font-display text-lg font-semibold">{box.name}</p>
-                          {on && <Badge tone="ink">Selected</Badge>}
-                        </div>
-                        <p className="font-jp text-xs text-muted">{box.jp}</p>
-                        <p className="mt-1 text-xs leading-relaxed text-ink/80">{box.tagline}</p>
-                        <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-muted">
-                          {box.layouts.map((l) => `${l.compartments.length} wells`).join(' / ')}
-                        </p>
-                      </button>
-                    )
-                  })}
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-3 2xl:grid-cols-4">
-                  {current.foods.map((fid) => {
-                    const f = getFood(fid)!
-                    const n = countOf(fid)
-                    const check = checkNeed(data.inventory, fid, f.name, f.portion)
-                    return (
-                      <button
-                        key={fid}
-                        draggable
-                        onDragStart={(e) => e.dataTransfer.setData('application/x-6ambox-food', fid)}
-                        onClick={() => onCard(fid)}
-                        aria-pressed={n > 0}
-                        className={cx('relative flex flex-col items-center rounded-2xl border px-2 pb-3 pt-2 text-center transition active:scale-95', n ? 'border-tomato bg-paper shadow-[var(--shadow-lift)]' : 'border-beige bg-paper/70 hover:border-sand hover:bg-paper')}
-                      >
-                        <AnimatePresence>
-                          {n > 0 && (
-                            <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-tomato text-paper">
-                              <Check size={14} />
-                            </motion.span>
-                          )}
-                        </AnimatePresence>
-                        <motion.div animate={n ? { rotate: [0, -8, 6, 0], scale: [1, 1.08, 1] } : {}} transition={{ duration: 0.45 }}>
-                          <FoodThumb foodId={fid} size={88} />
-                        </motion.div>
-                        <span className="mt-1 text-sm font-medium leading-tight">{f.name}</span>
-                        <span className="mt-0.5 font-mono text-[10px] text-muted">
-                          {gramsLabel(f.portion, f)} · {Math.round((f.per100g.kcal * f.portion) / 100)} kcal
-                        </span>
-                        <span className={cx('mt-1.5 inline-flex items-center gap-1 text-[10px]', check.status === 'have' ? 'text-olive' : check.status === 'partial' ? 'text-mustard' : 'text-muted')}>
-                          <span className={cx('h-1.5 w-1.5 rounded-full', check.status === 'have' ? 'bg-olive' : check.status === 'partial' ? 'bg-mustard' : 'bg-sand')} />
-                          {check.status === 'have' ? 'In your fridge' : check.status === 'partial' ? 'Running low' : 'Not in stock'}
-                        </span>
-                        {f.source.kind === 'composite' && <span className="mt-0.5 text-[9px] text-muted">composite estimate</span>}
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-              {current.id === 'top' && <p className="mt-3 text-xs text-muted">Sauces & toppings sit on top of a well. Target a well first to choose where they go.</p>}
-            </motion.div>
-          </AnimatePresence>
-
-          {/* In the box */}
-          <div className="mt-8">
-            <div className="mb-3 flex items-end justify-between">
-              <h3 className="text-xl font-semibold">In the box</h3>
-              <span className="font-mono text-xs text-muted">{b.placements.length} items · drag ⠿ onto a well to move</span>
-            </div>
-            {b.placements.length === 0 ? (
-              <EmptyState title="Your box is empty" body="Choose a carbohydrate to start — it will slide into the biggest well." />
-            ) : (
-              <ul className="space-y-2">
-                <AnimatePresence initial={false}>
-                  {b.placements.map((p) => {
-                    const f = getFood(p.foodId)!
-                    const stepFoods = BENTO_STEPS.find((s) => s.foods.includes(p.foodId))?.foods ?? FOODS.filter((x) => x.group === f.group).map((x) => x.id)
-                    return (
-                      <motion.li
-                        key={p.uid}
-                        layout
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="card flex items-center gap-2 p-2.5 pr-2 sm:gap-3"
-                      >
-                        <span
-                          draggable
-                          onDragStart={(e) => e.dataTransfer.setData('application/x-6ambox-placement', p.uid)}
-                          className="cursor-grab text-sand active:cursor-grabbing"
-                          title="Drag onto a compartment"
-                        >
-                          <GripVertical size={16} />
-                        </span>
-                        <FoodThumb foodId={p.foodId} size={44} />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">{f.name}</p>
-                          <select
-                            value={p.compartmentId}
-                            onChange={(e) => b.move(p.uid, e.target.value)}
-                            className="mt-0.5 rounded-md bg-transparent font-mono text-[11px] text-muted hover:text-charcoal"
-                            aria-label={`Compartment for ${f.name}`}
-                          >
-                            {b.comps.map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {isOverlay(f.group) ? 'on ' : 'in '}
-                                {compLabel(c.id)}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <Stepper size="sm" value={p.grams} step={f.step} min={f.step} max={1000} onChange={(v) => b.setGrams(p.uid, v)} format={(v) => `${Math.round(v)} g`} />
-                        <span className="hidden w-14 text-right font-mono text-[11px] text-muted sm:inline">{Math.round((f.per100g.kcal * p.grams) / 100)} kcal</span>
-                        {getFoodAsset(p.foodId, 'cooked') && (
-                          <div className="relative">
-                            <IconButton label={`Arrange ${f.name}`} onClick={() => { setArrangeFor(arrangeFor === p.uid ? null : p.uid); setSwapFor(null) }}>
-                              <Move size={15} />
-                            </IconButton>
-                            <AnimatePresence>
-                              {arrangeFor === p.uid && (
-                                <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute right-0 z-30 mt-1 w-60 rounded-xl border border-beige bg-paper p-2.5 shadow-[var(--shadow-lift)]">
-                                  <p className="mb-2 text-[10px] uppercase tracking-wider text-muted">Arrange {f.name.toLowerCase()}</p>
-                                  {(() => {
-                                    const a = p.arrange ?? {}
-                                    const nudge = (k: 'dx' | 'dy', d: number) => b.arrange(p.uid, { [k]: Math.max(-0.3, Math.min(0.3, +((a[k] ?? 0) + d).toFixed(2))) })
-                                    const btn = 'flex h-8 items-center justify-center gap-1 rounded-lg border border-beige bg-paper text-xs hover:border-sand hover:bg-linen'
-                                    return (
-                                      <div className="space-y-2">
-                                        <button type="button" className={`${btn} w-full`} onClick={() => b.arrange(p.uid, { seed: (a.seed ?? 0) + 1 })}><Shuffle size={13} /> Re-arrange naturally</button>
-                                        <div className="flex items-center justify-between gap-2 text-xs">
-                                          <span className="text-muted">Piece size</span>
-                                          <div className="flex items-center gap-1">
-                                            <button type="button" aria-label="Smaller pieces" className={`${btn} w-8`} onClick={() => b.arrange(p.uid, { scale: Math.max(0.6, +((a.scale ?? 1) - 0.1).toFixed(2)) })}><Minus size={13} /></button>
-                                            <span className="w-10 text-center font-mono">{Math.round((a.scale ?? 1) * 100)}%</span>
-                                            <button type="button" aria-label="Bigger pieces" className={`${btn} w-8`} onClick={() => b.arrange(p.uid, { scale: Math.min(1.6, +((a.scale ?? 1) + 0.1).toFixed(2)) })}><Plus size={13} /></button>
-                                          </div>
-                                        </div>
-                                        <div className="flex items-center justify-between gap-2 text-xs">
-                                          <span className="text-muted">Nudge</span>
-                                          <div className="grid grid-cols-4 gap-1">
-                                            <button type="button" aria-label="Nudge left" className={`${btn} w-8`} onClick={() => nudge('dx', -0.05)}><ArrowLeft size={13} /></button>
-                                            <button type="button" aria-label="Nudge up" className={`${btn} w-8`} onClick={() => nudge('dy', -0.05)}><ArrowUp size={13} /></button>
-                                            <button type="button" aria-label="Nudge down" className={`${btn} w-8`} onClick={() => nudge('dy', 0.05)}><ArrowDown size={13} /></button>
-                                            <button type="button" aria-label="Nudge right" className={`${btn} w-8`} onClick={() => nudge('dx', 0.05)}><ArrowRight size={13} /></button>
-                                          </div>
-                                        </div>
-                                        <div className="grid grid-cols-2 gap-1">
-                                          <button type="button" className={btn} onClick={() => b.arrange(p.uid, { z: (a.z ?? 0) + 1 })}><BringToFront size={13} /> Forward</button>
-                                          <button type="button" className={btn} onClick={() => b.arrange(p.uid, { z: (a.z ?? 0) - 1 })}><SendToBack size={13} /> Back</button>
-                                        </div>
-                                        <button type="button" className="w-full text-center text-[11px] text-muted underline decoration-dotted hover:text-tomato disabled:opacity-40" disabled={!p.arrange} onClick={() => b.arrange(p.uid, null)}>Reset arrangement</button>
-                                      </div>
-                                    )
-                                  })()}
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
-                        )}
-                        <div className="relative">
-                          <IconButton label={`Swap ${f.name}`} onClick={() => { setSwapFor(swapFor === p.uid ? null : p.uid); setArrangeFor(null) }}>
-                            <RefreshCw size={15} />
-                          </IconButton>
-                          <AnimatePresence>
-                            {swapFor === p.uid && (
-                              <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute right-0 z-30 mt-1 w-56 rounded-xl border border-beige bg-paper p-1.5 shadow-[var(--shadow-lift)]">
-                                <p className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted">Replace with…</p>
-                                {stepFoods
-                                  .filter((x) => x !== p.foodId)
-                                  .map((x) => (
-                                    <button
-                                      key={x}
-                                      onClick={() => {
-                                        b.swap(p.uid, x)
-                                        setSwapFor(null)
-                                      }}
-                                      className="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-sm hover:bg-linen"
-                                    >
-                                      <FoodThumb foodId={x} size={24} plate={false} /> {getFood(x)?.name}
-                                    </button>
-                                  ))}
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                        <IconButton label={`Remove ${f.name}`} onClick={() => b.remove(p.uid)}>
-                          <X size={16} />
-                        </IconButton>
-                      </motion.li>
-                    )
-                  })}
-                </AnimatePresence>
-              </ul>
             )}
+
+            {/* below xl: the dishes sit on a shelf above the tray */}
+            <div className="mt-5 xl:hidden">
+              <p className="mb-2 font-display text-2xl font-semibold">{current.prompt}</p>
+              <IngredientStrip stepKey={current.id} stepIndex={step} foods={stepFoods} countOf={countOf} onPick={onPick} onRemove={b.removeFood} />
+            </div>
+
+            <div className="mx-auto mt-8 max-w-[700px] [perspective:1700px] xl:mt-12">
+              <motion.div
+                key={b.box.id + b.layout.id}
+                initial={{ y: -40, opacity: 0, rotateX: 30 }}
+                animate={{ y: 0, opacity: 1, rotateX: 16 }}
+                transition={{ type: 'spring', damping: 18, stiffness: 120 }}
+                style={{ transformOrigin: '50% 70%' }}
+              >
+                <BentoBox
+                  box={b.box}
+                  compartments={b.comps}
+                  placements={b.placements}
+                  labels={b.labels}
+                  activeCompartment={b.active}
+                  interactive
+                  depth={30}
+                  onCompartmentClick={(id) => b.setActive(b.active === id ? null : id)}
+                  onDropFood={(foodId, cid) => b.add(foodId, cid)}
+                  onMovePlacement={(u, cid) => b.move(u, cid)}
+                />
+              </motion.div>
+            </div>
+
+            {/* what's in the box — select a portion to fine-tune it */}
+            <div className="mx-auto mt-9 max-w-[680px]">
+              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper/75">In your box · {b.placements.length}</p>
+                <p className="text-[11px] text-paper/65">
+                  {b.active ? (
+                    <>
+                      Adding to <strong className="text-paper">{compLabel(b.active)}</strong> ·{' '}
+                      <button className="underline" onClick={() => b.setActive(null)}>auto-place</button>
+                    </>
+                  ) : (
+                    'Tap a well to choose where food goes'
+                  )}
+                </p>
+              </div>
+              {b.placements.length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-paper/30 px-4 py-4 text-center text-sm text-paper/75">Your tray is empty — pick a base from the board to start.</p>
+              ) : (
+                <ul className="flex flex-wrap gap-2">
+                  <AnimatePresence initial={false}>
+                    {b.placements.map((p) => {
+                      const f = getFood(p.foodId)!
+                      const on = editFor === p.uid
+                      return (
+                        <motion.li key={p.uid} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} className={cx('flex items-center rounded-full py-1 pl-1 pr-1 text-charcoal shadow-[0_6px_14px_-8px_rgba(0,0,0,.5)] transition', on ? 'bg-mustard' : 'bg-paper')}>
+                          <button
+                            type="button"
+                            draggable
+                            onDragStart={(e) => e.dataTransfer.setData('application/x-6ambox-placement', p.uid)}
+                            onClick={() => setEditFor(on ? null : p.uid)}
+                            aria-expanded={on}
+                            aria-label={`Edit ${f.name}`}
+                            className="flex items-center gap-1.5 pr-1"
+                          >
+                            <FoodThumb foodId={p.foodId} size={30} plate={false} />
+                            <span className="text-[13px] font-medium">{f.name}</span>
+                            <span className="font-mono text-[10px] text-muted">{Math.round(p.grams)} g</span>
+                          </button>
+                          <button type="button" onClick={() => { b.remove(p.uid); if (on) setEditFor(null) }} aria-label={`Remove ${f.name}`} className="flex h-6 w-6 items-center justify-center rounded-full text-muted hover:bg-charcoal hover:text-paper">
+                            <X size={13} />
+                          </button>
+                        </motion.li>
+                      )
+                    })}
+                  </AnimatePresence>
+                </ul>
+              )}
+              <AnimatePresence initial={false}>
+                {editPlacement && (
+                  <motion.div key="editor" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                    <PortionEditor
+                      p={editPlacement}
+                      comps={b.comps}
+                      compLabel={compLabel}
+                      onClose={() => setEditFor(null)}
+                      setGrams={(v) => b.setGrams(editPlacement.uid, v)}
+                      arrange={(patch) => b.arrange(editPlacement.uid, patch)}
+                      move={(cid) => b.move(editPlacement.uid, cid)}
+                      swap={(fid) => b.swap(editPlacement.uid, fid)}
+                      remove={() => { b.remove(editPlacement.uid); setEditFor(null) }}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <div className="mt-8 xl:hidden">
+              {stepTag}
+            </div>
           </div>
 
-          {/* Nutrition */}
-          <div className="mt-8">
-            <NutritionPanel
-              title="this box"
-              inventory={data.inventory}
-              lines={b.placements.map((p) => ({ uid: p.uid, foodId: p.foodId, grams: p.grams, where: compLabel(p.compartmentId) }))}
-              footer={
-                <div className="grid grid-cols-2 gap-2">
-                  <Button variant="primary" icon={<Save size={16} />} disabled={!b.placements.length} onClick={() => setSaveOpen(true)} className="col-span-2">
-                    {editing ? 'Update saved bento' : 'Save to my collection'}
-                  </Button>
-                  <Button icon={<ShoppingBasket size={15} />} disabled={!b.placements.length} onClick={addMissing} size="sm">
-                    Add missing to list
-                  </Button>
-                  <Button icon={<ChefHat size={15} />} disabled={!b.placements.length} onClick={prepare} size="sm">
-                    Pack & deduct stock
-                  </Button>
-                  <Button variant="ghost" icon={<RotateCcw size={15} />} disabled={!b.placements.length} onClick={b.reset} size="sm" className="col-span-2">
-                    Reset ingredients
-                  </Button>
-                </div>
-              }
-            />
+          {/* right — nutrition */}
+          <div className="px-4 pb-6 sm:px-6 xl:py-6 xl:pl-1 xl:pr-6">
+            <div className="xl:sticky xl:top-6 xl:rotate-[0.6deg]">
+              <NutritionPanel
+                title="this box"
+                inventory={data.inventory}
+                lines={b.placements.map((p) => ({ uid: p.uid, foodId: p.foodId, grams: p.grams, where: compLabel(p.compartmentId) }))}
+                footer={
+                  <div className="grid grid-cols-1 gap-1.5">
+                    <Button variant="primary" icon={<Save size={16} />} disabled={!b.placements.length} onClick={() => setSaveOpen(true)}>
+                      {editing ? 'Update saved bento' : 'Save to my collection'}
+                    </Button>
+                    <Button icon={<ShoppingBasket size={15} />} disabled={!b.placements.length} onClick={addMissing} size="sm">
+                      Add missing to list
+                    </Button>
+                    <Button icon={<ChefHat size={15} />} disabled={!b.placements.length} onClick={prepare} size="sm">
+                      Pack & deduct stock
+                    </Button>
+                    <Button variant="ghost" icon={<RotateCcw size={15} />} disabled={!b.placements.length} onClick={() => { b.reset(); setEditFor(null) }} size="sm">
+                      Reset ingredients
+                    </Button>
+                  </div>
+                }
+              />
+            </div>
           </div>
-        </section>
+        </div>
+      </section>
+
+      {/* Compartments */}
+      <div className="mt-6 card p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <p className="eyebrow">Compartments · rename or target a well</p>
+          {b.active && (
+            <button onClick={() => b.setActive(null)} className="text-xs text-muted hover:text-charcoal">
+              Auto-place instead
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {b.comps.map((c) => {
+            const g = b.placements.filter((p) => p.compartmentId === c.id && !isOverlay(getFood(p.foodId)?.group ?? 'carb')).reduce((s, p) => s + p.grams, 0)
+            const pct = Math.min(130, Math.round((g / c.capacity) * 100))
+            const on = b.active === c.id
+            return (
+              <div key={c.id} className={cx('rounded-xl border p-2 transition', on ? 'border-tomato bg-tomato-soft/50' : 'border-beige')}>
+                <div className="flex items-center gap-1">
+                  <input
+                    aria-label={`Rename ${c.label}`}
+                    value={b.labels[c.id] ?? c.label}
+                    onChange={(e) => b.setLabels({ ...b.labels, [c.id]: e.target.value.slice(0, 20) })}
+                    className="w-full min-w-0 bg-transparent text-sm font-medium outline-none focus:underline"
+                  />
+                  <button onClick={() => b.setActive(on ? null : c.id)} className={cx('shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold', on ? 'bg-tomato text-paper' : 'bg-linen text-ink hover:bg-beige')}>
+                    {on ? 'Target' : 'Select'}
+                  </button>
+                </div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-linen">
+                  <div className={cx('h-full rounded-full transition-all', pct > 110 ? 'bg-tomato' : pct > 70 ? 'bg-olive' : 'bg-mustard')} style={{ width: `${Math.min(100, pct)}%` }} />
+                </div>
+                <p className="mt-1 font-mono text-[10px] text-muted">
+                  {Math.round(g)} / {c.capacity} g {pct > 110 && '· overfull'}
+                </p>
+              </div>
+            )
+          })}
+        </div>
       </div>
+
+      {createPortal(
+        <AnimatePresence>
+          {flyers.map((f) => {
+            const size = Math.min(f.from.width, f.from.height) * 0.72
+            const sx = f.from.left + f.from.width / 2 - size / 2
+            const sy = f.from.top + f.from.height / 2 - size / 2
+            const tx = f.to.left + f.to.width / 2 - size / 2
+            const ty = f.to.top + f.to.height / 2 - size / 2
+            return (
+              <motion.img
+                key={f.key}
+                src={f.src}
+                alt=""
+                aria-hidden
+                className="pointer-events-none fixed left-0 top-0 z-[200] drop-shadow-[0_12px_10px_rgba(30,10,0,.35)]"
+                style={{ width: size, height: size, objectFit: f.cover ? 'cover' : 'contain', borderRadius: f.cover ? '50%' : 0 }}
+                initial={{ x: sx, y: sy, scale: 1, opacity: 1 }}
+                animate={{ x: tx, y: [sy, Math.min(sy, ty) - 90, ty], scale: [1, 1.15, 0.8], opacity: [1, 1, 0] }}
+                transition={{ duration: 0.55, ease: 'easeInOut', times: [0, 0.45, 1] }}
+                onAnimationComplete={() => setFlyers((fs) => fs.filter((x) => x.key !== f.key))}
+              />
+            )
+          })}
+        </AnimatePresence>,
+        document.body,
+      )}
 
       <SaveMealDialog
         open={saveOpen}

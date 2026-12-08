@@ -210,13 +210,12 @@ export const getLayout = (boxId: string, layoutId?: string) => {
   return box.layouts.find((l) => l.id === layoutId) ?? box.layouts[0]
 }
 
-export const BENTO_STEPS: { id: string; n: string; title: string; jp: string; groups: FoodGroup[]; foods: string[] }[] = [
-  { id: 'box', n: '01', title: 'Choose your box', jp: '箱', groups: [], foods: [] },
-  { id: 'carb', n: '02', title: 'Carbohydrates', jp: '主食', groups: ['carb'], foods: ['rice-white', 'rice-brown', 'soba', 'udon', 'potato', 'sweet-potato', 'sourdough', 'bread-ww', 'oatmeal'] },
-  { id: 'protein', n: '03', title: 'Protein', jp: '主菜', groups: ['protein'], foods: ['chicken-teriyaki', 'chicken-katsu', 'chicken-grilled', 'salmon', 'shrimp-garlic', 'beef-yakiniku', 'gyoza', 'tofu', 'egg', 'tamagoyaki'] },
-  { id: 'veg', n: '04', title: 'Vegetables', jp: '副菜', groups: ['vegetable'], foods: ['broccoli', 'bok-choy', 'spinach', 'carrot', 'cucumber-salad', 'tomato', 'edamame', 'mixed-veg'] },
-  { id: 'fruit', n: '05', title: 'Fruits & sides', jp: '果物', groups: ['fruit', 'side'], foods: ['kiwi', 'orange', 'grapes', 'mango', 'papaya', 'strawberry', 'berries', 'greek-yoghurt', 'nuts', 'kimchi', 'tsukemono'] },
-  { id: 'top', n: '06', title: 'Sauces & toppings', jp: 'たれ', groups: ['sauce', 'topping'], foods: ['sauce-sesame', 'sauce-teriyaki', 'sauce-garlic', 'sauce-lemon', 'sesame-seeds', 'spring-onion', 'fried-shallots'] },
+export const BENTO_STEPS: { id: string; n: string; title: string; short: string; prompt: string; jp: string; groups: FoodGroup[]; foods: string[] }[] = [
+  { id: 'carb', n: '01', title: 'Carbohydrates', short: 'Carbs', prompt: 'Start with a base', jp: '主食', groups: ['carb'], foods: ['rice-white', 'rice-brown', 'soba', 'udon', 'potato', 'sweet-potato', 'sourdough', 'bread-ww', 'oatmeal'] },
+  { id: 'protein', n: '02', title: 'Protein', short: 'Protein', prompt: 'Choose your protein', jp: '主菜', groups: ['protein'], foods: ['chicken-teriyaki', 'chicken-katsu', 'chicken-grilled', 'salmon', 'shrimp-garlic', 'beef-yakiniku', 'gyoza', 'tofu', 'egg', 'tamagoyaki'] },
+  { id: 'veg', n: '03', title: 'Vegetables', short: 'Vegetables', prompt: 'Add some greens', jp: '副菜', groups: ['vegetable'], foods: ['broccoli', 'bok-choy', 'spinach', 'carrot', 'cucumber-salad', 'tomato', 'edamame', 'mixed-veg'] },
+  { id: 'fruit', n: '04', title: 'Fruits', short: 'Fruit', prompt: 'Something fresh', jp: '果物', groups: ['fruit'], foods: ['kiwi', 'orange', 'grapes', 'mango', 'papaya', 'strawberry', 'berries'] },
+  { id: 'extras', n: '05', title: 'Extras', short: 'Extras', prompt: 'One last extra', jp: '添え物', groups: ['side', 'sauce', 'topping'], foods: ['greek-yoghurt', 'nuts', 'kimchi', 'tsukemono', 'spring-onion', 'sesame-seeds', 'sauce-sesame', 'sauce-teriyaki', 'sauce-garlic', 'sauce-lemon', 'fried-shallots'] },
 ]
 
 /** Sauces & toppings sit on top of another food rather than taking up a well. */

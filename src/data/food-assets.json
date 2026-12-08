@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-06",
+ "generated": "2026-12-08",
  "assets": [
   {
    "id": "sourdough-slice",
@@ -34,6 +34,40 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "attribution": "“Slices of sourdough bread” by Angel Ganev, CC BY 2.0, via Wikimedia Commons",
     "modifications": "cropped, background removed, resized for 6AMBOX"
+   }
+  },
+  {
+   "id": "wholewheat-slice",
+   "name": "Whole wheat bread slice",
+   "type": "cooked",
+   "category": "carbohydrates",
+   "foodIds": [
+    "bread-ww"
+   ],
+   "path": "/assets/food/cooked/carbohydrates/wholewheat-slice.webp",
+   "width": 456,
+   "height": 346,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#957a4f",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "row",
+    "pieceGrams": 32,
+    "maxPieces": 3,
+    "rotate": 8,
+    "scale": 1.05
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:2020-03-06 22 02 22 A single slice of Arnold Whole Grain 100% Wheat Bread in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:2020-03-06_22_02_22_A_single_slice_of_Arnold_Whole_Grain_100%25_Wheat_Bread_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg",
+    "author": "Famartin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "“2020-03-06 22 02 22 A single slice of Arnold Whole Grain 100% Wheat Bread in the Franklin Farm section of Oak Hill, Fairfax County, Virginia” by Famartin, CC BY-SA 4.0, via Wikimedia Commons",
+    "modifications": "background removed for 6AMBOX"
    }
   },
   {
@@ -1446,6 +1480,40 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "attribution": "“Steamed Bok Choy (4233203403)” by Jamie from Toronto, ON, CC BY 2.0, via Wikimedia Commons",
     "modifications": "cropped, background removed for 6AMBOX"
+   }
+  },
+  {
+   "id": "cucumber-slice",
+   "name": "Cucumber slice",
+   "type": "cooked",
+   "category": "vegetables",
+   "foodIds": [
+    "cucumber-salad"
+   ],
+   "path": "/assets/food/cooked/vegetables/cucumber-slice.webp",
+   "width": 428,
+   "height": 415,
+   "format": "webp",
+   "transparent": true,
+   "tone": "#c3c797",
+   "status": "final",
+   "arrange": {
+    "mode": "pieces",
+    "layout": "pile",
+    "pieceGrams": 8,
+    "maxPieces": 9,
+    "rotate": 180,
+    "scale": 0.8
+   },
+   "source": {
+    "site": "Wikimedia Commons",
+    "title": "File:Cucumber1.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Cucumber1.jpg",
+    "author": "viZZZual.com",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "attribution": "“Cucumber1” by viZZZual.com, CC BY 2.0, via Wikimedia Commons",
+    "modifications": "background removed for 6AMBOX"
    }
   }
  ]

@@ -19,6 +19,8 @@ interface Props {
   onMovePlacement?: (uid: string, compartmentId: string) => void
   interactive?: boolean
   showLabels?: boolean
+  /** Visible tray thickness (tray units) for an elevated, slightly-from-the-front view. */
+  depth?: number
   className?: string
 }
 
@@ -104,7 +106,7 @@ const WellFood = memo(function WellFood({ well, items, tops, seed, shadowId }: {
       const tuned = arr?.scale ? { ...a, arrange: { mode: 'pieces' as const, ...a.arrange, scale: (a.arrange?.scale ?? 1) * arr.scale } } : a
       const pieces = arrangePieces(tuned, region, rg.p.grams, fill, `${seed}${rg.p.uid}${arr?.seed ?? ''}`)
       body = (
-        <g transform={arr?.dx || arr?.dy ? `translate(${((arr.dx ?? 0) * well.w).toFixed(1)} ${((arr.dy ?? 0) * well.h).toFixed(1)})` : undefined}>
+        <g transform={arr?.dx || arr?.dy || arr?.rot ? `translate(${((arr.dx ?? 0) * well.w).toFixed(1)} ${((arr.dy ?? 0) * well.h).toFixed(1)}) rotate(${arr.rot ?? 0} ${(rg.x + rg.w / 2).toFixed(1)} ${(rg.y + rg.h / 2).toFixed(1)})` : undefined}>
           <FoodPieces asset={a} pieces={pieces} shadowId={shadowId} label={food.name} />
         </g>
       )
@@ -122,10 +124,11 @@ const WellFood = memo(function WellFood({ well, items, tops, seed, shadowId }: {
     return (
       <motion.g
         key={rg.p.uid}
-        initial={{ opacity: 0, scale: 0.86 }}
-        animate={{ opacity: 1, scale: 1 }}
+        // Food is "set down" into the well: it drops in slightly larger and settles.
+        initial={{ opacity: 0, scale: 1.18, y: -well.h * 0.12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9 }}
-        transition={{ type: 'spring', damping: 18, stiffness: 240 }}
+        transition={{ type: 'spring', damping: 17, stiffness: 210 }}
         style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
       >
         <title>{`${food.name} · ${Math.round(rg.p.grams)} g`}</title>
@@ -147,6 +150,17 @@ const WellFood = memo(function WellFood({ well, items, tops, seed, shadowId }: {
         {tops.map((t) => {
           const food = getFood(t.foodId)
           if (!food) return null
+          const ta = asset(t)
+          if (ta) {
+            // Photographed toppings are sprinkled over the middle of the well.
+            const r = { x: well.x + well.w * 0.18, y: well.y + well.h * 0.18, w: well.w * 0.64, h: well.h * 0.64 }
+            const pieces = arrangePieces({ ...ta, arrange: { mode: 'pieces', ...ta.arrange, layout: 'scatter', pieceGrams: 1, maxPieces: 7, scale: (ta.arrange?.scale ?? 1) * 0.55 } }, r, t.grams, 0.7, `${seed}${t.uid}${t.arrange?.seed ?? ''}`)
+            return (
+              <motion.g key={t.uid} initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                <FoodPieces asset={ta} pieces={pieces} shadowId={shadowId} label={food.name} />
+              </motion.g>
+            )
+          }
           return (
             <motion.g key={t.uid} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               <svg x={well.x} y={well.y} width={well.w} height={well.h} viewBox={`0 0 ${well.w * k} 100`} preserveAspectRatio="none">
@@ -213,7 +227,7 @@ function TrayDefs({ box, id, W, H }: { box: BoxType; id: string; W: number; H: n
   )
 }
 
-export function BentoBox({ box, compartments, placements, labels, activeCompartment, onCompartmentClick, onDropFood, onMovePlacement, interactive = false, showLabels = true, className }: Props) {
+export function BentoBox({ box, compartments, placements, labels, activeCompartment, onCompartmentClick, onDropFood, onMovePlacement, interactive = false, showLabels = true, depth = 0, className }: Props) {
   const id = useId().replace(/:/g, '')
   const geo = useMemo(() => trayGeometry(box, compartments), [box, compartments])
   const { W, H } = geo
@@ -235,11 +249,24 @@ export function BentoBox({ box, compartments, placements, labels, activeCompartm
   const frame = `${geo.outer}${geo.wells.map((w) => w.d).join('')}`
 
   return (
-    <div className={cx('relative w-full select-none', className)} style={{ aspectRatio: `${box.aspect}` }}>
+    <div className={cx('relative w-full select-none', className)} style={{ aspectRatio: `${W / (H + depth)}` }}>
       {/* contact shadow on the table */}
       <div className="absolute inset-x-[4%] -bottom-[4%] h-[12%] rounded-[50%] bg-charcoal/30 blur-xl" />
-      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label={`${box.name} with ${placements.length} item${placements.length === 1 ? '' : 's'}`}>
+      <svg viewBox={`0 0 ${W} ${H + depth}`} className="absolute inset-0 h-full w-full" role="img" aria-label={`${box.name} with ${placements.length} item${placements.length === 1 ? '' : 's'}`}>
         <TrayDefs box={box} id={id} W={W} H={H} />
+        {/* 0 · front edge of the tray, seen from slightly above */}
+        {depth > 0 && (
+          <g>
+            <linearGradient id={`${id}-side`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={s.wellEdge} />
+              <stop offset="1" stopColor="#2b2d2f" />
+            </linearGradient>
+            {[1, 0.66, 0.33].map((f) => (
+              <path key={f} d={geo.outer} fill={`url(#${id}-side)`} transform={`translate(0 ${depth * f})`} />
+            ))}
+            <path d={geo.outer} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="2" transform={`translate(0 ${depth})`} />
+          </g>
+        )}
         {geo.wells.map((w) => (
           <clipPath key={w.comp.id} id={`${id}-clip-${w.comp.id}`}>
             <path d={w.d} />
@@ -294,7 +321,7 @@ export function BentoBox({ box, compartments, placements, labels, activeCompartm
       </svg>
 
       {/* interaction layer */}
-      <div className="absolute inset-0">
+      <div className="absolute inset-x-0 top-0" style={{ height: `${(H / (H + depth)) * 100}%` }}>
         {geo.wells.map((w) => {
           const slot = byWell.get(w.comp.id)!
           const empty = !slot.items.length && !slot.tops.length
@@ -314,6 +341,7 @@ export function BentoBox({ box, compartments, placements, labels, activeCompartm
           return (
             <div
               key={w.comp.id}
+              data-well={w.comp.id}
               onClick={onCompartmentClick ? () => onCompartmentClick(w.comp.id) : undefined}
               onDragOver={interactive ? (e) => e.preventDefault() : undefined}
               onDrop={onDrop}

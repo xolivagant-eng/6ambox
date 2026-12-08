@@ -18,7 +18,7 @@ npm run typecheck
 | № | Page | Highlights |
 |---|------|-----------|
 | 01 | **Home** | Today's meals, use-soon ingredients, fridge overview, latest receipt, recommendations, week strip, weekly nutrition |
-| 02 | **Bento Studio** (live nutrition strip + panel: kcal, protein, carbs, fat, fiber) | A 6-step builder (box → carbs → protein → vegetables → fruits & sides → sauces & toppings). Four boxes, each with its own compartment layouts. Live preview that fills as quantities change. Drag food between wells, swap, rename wells, set targets. The receipt shows full nutrition and fridge availability. Save, edit, reset, "pack & deduct stock" |
+| 02 | **Bento Studio** | An editorial food-composition stage: a turning wooden board of photographed dishes on the left (carbs → protein → vegetables → fruit → extras), the grey three-well tray in the middle seen from slightly above, and a **NUTRITION** sheet on the right (kcal, protein, carbs, fat, fiber, plus more nutrients and fridge availability). Picking a dish flies it into its well; picking again adds a portion. Each portion can be resized in grams, rotated, resized, nudged, layered, moved to another well, swapped or taken out. Other trays (classic, glass, custom) are in the Tray menu. Save, edit, reset, "pack & deduct stock" |
 | 03 | **Breakfast Builder** | A menu-card editor for 10 bases (overnight oats → breakfast sandwich), S/M/L sizes, extras, nutrition label |
 | 04 | **My Refrigerator** | 9 categories, full CRUD, photo upload, adjust and "mark used", expiry alerts, low-stock flags, search/filter, grid or shelf view |
 | 05 | **Grocery Journal** | Shopping list → check out → stock the fridge, purchase log with receipt-image upload (stored for future AI extraction), weekly and monthly spending charts |
@@ -91,7 +91,7 @@ Only CC0, public-domain, CC BY and CC BY-SA files are accepted. Credits for ever
 
 The number of pieces follows the grams in the box, and every piece casts a two-layer contact shadow.
 
-Each placement can be fine-tuned in Bento Studio (re-arrange, piece size, nudge, layer order). Those settings are saved with the meal.
+Each placement can be fine-tuned in Bento Studio (re-arrange, rotation, piece size, nudge, layer order). Those settings are saved with the meal. Only foods with a photograph are offered on the ingredient board.
 
 ### Enabling Supabase later
 1. Run `supabase/schema.sql` in your project.
